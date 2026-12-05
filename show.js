@@ -625,7 +625,7 @@ function logisticSamples(initial) {
   return samples;
 }
 
-function chaosLaboratory(frame, slide, motion, fromArchive) {
+function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   investigationChrome(frame, slide, false);
   const content = svg('g', {});
   frame.append(content);
@@ -705,18 +705,17 @@ function chaosLaboratory(frame, slide, motion, fromArchive) {
     counter.textContent = 'ITERATION ' + String(iteration).padStart(2, '0') + ' / ' + iterationCount;
   }
 
-  draw(motion ? 0 : iterationCount);
-  if (!motion) return;
+  draw(started && !motion ? iterationCount : 0);
   if (fromArchive) {
     fadeIn(content, 145, 310);
     decisionTransfer(frame, archiveSignal, chaosStart);
   }
-  const delay = fromArchive ? 650 : 160;
+  if (!started || !motion) return;
   let start;
   let last = 0;
   function step(now) {
     start ??= now;
-    const iteration = Math.min(iterationCount, Math.max(0, Math.floor((now - start - delay) / 150)));
+    const iteration = Math.min(iterationCount, Math.floor((now - start) / 150));
     if (iteration !== last) {
       draw(iteration);
       last = iteration;
@@ -1595,7 +1594,10 @@ function scene(target, animate) {
   cancelAnimationFrame(orbitFrame);
   cancelAnimationFrame(simulationFrame);
   target.querySelector('video')?.pause();
-  const frame = svg('svg', { viewBox: '0 0 1280 720', class: 'frame', role: 'img', 'aria-label': titles[state.slide] });
+  const frame = svg('svg', {
+    viewBox: '0 0 1280 720', class: 'frame', role: 'img',
+    'aria-label': titles[state.slide],
+  });
   const current = deck[state.slide];
   const background = state.slide === 2 || state.slide === 13 || state.slide >= 15
     ? counterfactualBackground : current.background;
@@ -1626,7 +1628,7 @@ function scene(target, animate) {
     return;
   }
   if (state.slide === 4) {
-    chaosLaboratory(frame, current, motion, motion && previous === 3);
+    chaosLaboratory(frame, current, state.cue === 1, motion, motion && previous === 3);
     return;
   }
   if (state.slide === 5) {
@@ -1726,6 +1728,9 @@ function render() {
   const steps = cues[state.slide] || ['Slide'];
   element('position').textContent = (state.slide + 1) + ' / ' + deck.length + ' · ' + titles[state.slide];
   element('upcoming').textContent = state.black ? 'Blackout active' : 'Next · ' + (steps[state.cue + 1] || titles[state.slide + 1] || 'End');
+  if (!state.black && state.slide === 4 && state.cue === 0) {
+    element('upcoming').textContent = 'Press Space to run the simulation';
+  }
   element('jump').value = state.slide;
 }
 
@@ -1739,10 +1744,14 @@ function update(change) {
   send(presenter ? stageWindow : consoleWindow, { type: 'state', state });
 }
 
+function startSimulation() {
+  if (state.slide === 4 && !state.black) update({ cue: 1 });
+}
+
 function move(direction) {
   const steps = cues[state.slide]?.length || 1;
   const cue = state.cue + direction;
-  if (cue >= 0 && cue < steps) return update({ cue });
+  if (state.slide !== 4 && cue >= 0 && cue < steps) return update({ cue });
   const slide = state.slide + direction;
   if (slide >= 0 && slide < deck.length) {
     update({ slide, cue: direction > 0 ? 0 : (cues[slide]?.length || 1) - 1 });
@@ -1779,7 +1788,7 @@ document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,input,select')) return;
   if (event.target.closest('video') && !['PageDown', 'PageUp'].includes(event.key)) return;
   const handlers = {
-    ArrowRight: () => move(1), ' ': () => move(1), PageDown: () => move(1),
+    ArrowRight: () => move(1), ' ': () => state.slide === 4 ? startSimulation() : move(1), PageDown: () => move(1),
     ArrowLeft: () => move(-1), PageUp: () => move(-1),
     Home: () => update({ slide: 0, cue: 0, black: false }),
     End: () => update({ slide: deck.length - 1, cue: 0, black: false }),
