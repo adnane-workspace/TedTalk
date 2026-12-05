@@ -18,6 +18,7 @@ const params = new URLSearchParams(location.search);
 const presenter = params.has('presenter');
 let state = { slide: 0, cue: 0, black: false, revision: 0 };
 const bundledVideo = 'assets/Design%20sans%20titre.mp4';
+const soukPoster = 'assets/souk-poster.jpg';
 let videoOverride = '';
 let consoleWindow;
 let stageWindow = presenter ? window.opener : null;
@@ -70,7 +71,8 @@ function shapeText(shape, slide, cue) {
       span.textContent = run.text;
       const coverTitle = slide === 0 && paragraphs[0].runs[0].text === 'THE BUTTON';
       span.style.fontFamily = /mono|courier|consolas/i.test(run.font) ? 'Consolas, monospace' : 'Arial, sans-serif';
-      span.style.fontSize = (coverTitle ? 78 : run.size) + 'px';
+      const coverSubtitle = slide === 0 && paragraphs[0].runs[0].text === 'The Butterfly Effect';
+      span.style.fontSize = (coverTitle ? 78 : coverSubtitle ? (index ? 21 : 27) : run.size) + 'px';
       span.style.color = coverTitle && index === 2 ? '#354B5E' : run.color;
       span.style.fontWeight = run.bold ? '700' : '400';
       span.style.fontStyle = run.italic ? 'italic' : 'normal';
@@ -107,7 +109,7 @@ function drawShape(shape, slide, cue) {
   return group;
 }
 
-function coverOrbits(frame, shapes, core, button, animate) {
+function coverOrbits(frame, shapes, core, button, animate, period = 18000) {
   const tau = 2 * Math.PI;
   const centerX = core.x + core.w / 2;
   const centerY = core.y + core.h / 2;
@@ -217,7 +219,7 @@ function coverOrbits(frame, shapes, core, button, animate) {
   let start;
   function rotateFrame(now) {
     start ??= now;
-    orbitPhase = (initial + (now - start) / 18000 * tau) % tau;
+    orbitPhase = (initial + (now - start) / period * tau) % tau;
     project(orbitPhase);
     orbitFrame = requestAnimationFrame(rotateFrame);
   }
@@ -242,30 +244,30 @@ function handoffOrbit(layer, source, destination) {
   );
 }
 
-const moduleSize = { width: 242, height: 58 };
+const moduleSize = { width: 226, height: 54 };
 
 function moduleCard(circle, number, label) {
   const { width, height } = moduleSize;
   const x = circle.x + (circle.w - width) / 2;
   const y = circle.y + (circle.h - height) / 2;
   const classified = number === '06';
-  const ink = classified ? '#96323c' : '#243b4a';
+  const ink = classified ? '#526875' : '#243b4a';
   const group = svg('g', { transform: 'translate(' + x + ' ' + y + ')' });
   const panel = svg('rect', {
-    x: 0, y: 0, width, height, rx: 8, fill: classified ? '#fbf0ef' : '#fbfcfa',
-    stroke: classified ? '#a52c36' : '#9badb5', 'stroke-width': 1.15,
+    x: 0, y: 0, width, height, rx: 8, fill: classified ? '#eef1ef' : '#fbfcfa',
+    stroke: classified ? '#9baab0' : '#9badb5', 'stroke-width': 1.15,
   });
   if (classified) panel.setAttribute('stroke-dasharray', '4 3');
   const badge = svg('rect', {
-    x: 10, y: 10, width: 42, height: 38, rx: 5, fill: classified ? '#96323c' : '#e6eef0',
+    x: 10, y: 8, width: 42, height: 38, rx: 5, fill: classified ? '#dde4e4' : '#e6eef0',
   });
   const index = svg('text', {
-    x: 31, y: 35, fill: classified ? '#fff' : ink, 'text-anchor': 'middle',
+    x: 31, y: 33, fill: ink, 'text-anchor': 'middle',
     'font-family': 'Consolas, monospace', 'font-size': 17, 'font-weight': 700,
   });
   index.textContent = number;
   const name = svg('text', {
-    x: 65, y: 35, fill: ink, 'font-family': 'Arial, sans-serif',
+    x: 62, y: 33, fill: ink, 'font-family': 'Arial, sans-serif',
     'font-size': 17, 'font-weight': 700, 'letter-spacing': .65,
   });
   name.textContent = label;
@@ -399,7 +401,7 @@ function caseDepthPlane() {
   return plane;
 }
 
-function darkOrbit(layer, slide, destination, scale, motion, capWidth) {
+function darkOrbit(layer, slide, destination, scale, motion, capWidth, period) {
   const { orbits, core, button } = orbitShapes(slide);
   const center = orbitCenter(slide);
   const place = shape => ({
@@ -415,7 +417,7 @@ function darkOrbit(layer, slide, destination, scale, motion, capWidth) {
   }));
   const cap = place(button);
   if (capWidth) cap.w = cap.h = capWidth;
-  coverOrbits(layer, rings, place(core), cap, motion);
+  coverOrbits(layer, rings, place(core), cap, motion, period);
 }
 
 function counterfactual(frame, slide, motion, fromMap) {
@@ -478,10 +480,10 @@ function counterfactual(frame, slide, motion, fromMap) {
     });
     const stroke = svg('path', {
       d: branch.path, fill: 'none', stroke: branch.alternative ? 'url(#case-branch-falloff)' : '#c5dfed',
-      'stroke-width': branch.alternative ? 2.3 : 2.8, 'stroke-linecap': 'round',
+      'stroke-width': branch.alternative ? 2.8 : 4, 'stroke-linecap': 'round',
     });
     if (branch.alternative) {
-      stroke.setAttribute('stroke-dasharray', '5 9');
+      stroke.setAttribute('stroke-dasharray', '7 10');
       reflection.setAttribute('stroke-dasharray', '5 9');
     }
     rail.append(reflection, stem, stroke);
@@ -571,6 +573,7 @@ function historicalArchive(frame, slide, fromDecision) {
   }));
   archiveText(portrait, 'STANISLAV PETROV', 62, 631, { size: 15, bold: true });
   const monitor = archiveMonitor();
+  monitor.setAttribute('opacity', '.66');
   frame.append(portrait, monitor);
 
   const report = svg('g', {});
@@ -578,13 +581,13 @@ function historicalArchive(frame, slide, fromDecision) {
   archiveText(report, 'OFFICER', 775, 259, { size: 13 });
   archiveText(report, 'Stanislav Petrov', 775, 292, { display: true, size: 27, bold: true, ink: '#151b22' });
   archiveText(report, 'DECISION', 775, 345, { size: 13 });
-  archiveText(report, 'Question the machine.', 775, 397, { display: true, size: 39, bold: true, ink: '#151b22' });
+  archiveText(report, 'Question the machine.', 775, 397, { display: true, size: 42, bold: true, ink: '#151b22' });
   frame.append(report);
 
   const warning = svg('g', {});
   warning.append(svg('rect', { x: 775, y: 443, width: 443, height: 75, rx: 7, fill: '#e2ebeb', stroke: '#91a9ae' }));
   archiveText(warning, 'WARNING STATUS', 793, 468, { size: 12 });
-  archiveText(warning, 'FALSE ALARM', 793, 497, { size: 22, bold: true, ink: '#284b53' });
+  archiveText(warning, 'FALSE ALARM', 793, 505, { size: 30, bold: true, ink: '#164b3f' });
   const outcome = svg('g', {});
   outcome.append(svg('rect', {
     x: 775, y: 535, width: 443, height: 75, rx: 7,
@@ -613,7 +616,7 @@ function historicalArchive(frame, slide, fromDecision) {
   }
 }
 
-const chaosStart = { x: 467, y: 480 };
+const chaosStart = { x: 382, y: 489 };
 const iterationCount = 35;
 
 function logisticSamples(initial) {
@@ -637,14 +640,14 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   const chart = svg('g', { 'aria-label': 'Logistic map trajectories over 35 iterations' });
   content.append(chart);
   chart.append(svg('rect', {
-    x: 392, y: 190, width: 826, height: 433, rx: 9, fill: '#fafcfb', stroke: '#9fb1ba',
+    x: 321, y: 181, width: 897, height: 442, rx: 9, fill: '#fafcfb', stroke: '#9fb1ba',
   }));
 
   for (const input of inputs) {
     const { label, ink, y, dash } = input;
     const value = input.value.toFixed(6);
     content.append(
-      svg('rect', { x: 62, y: y - 37, width: 302, height: 84, rx: 8, fill: '#fbfcfa', stroke: '#a3b5bc' }),
+      svg('rect', { x: 62, y: y - 37, width: 236, height: 84, rx: 8, fill: '#fbfcfa', stroke: '#a3b5bc' }),
       svg('line', { x1: 81, y1: y - 14, x2: 104, y2: y - 14, stroke: ink, 'stroke-width': 2.8, 'stroke-dasharray': dash || 'none' }),
     );
     archiveText(content, label, 116, y - 9, { size: 13 });
@@ -656,11 +659,11 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
     number.append(prefix, digit);
     content.append(number);
   }
-  content.append(svg('rect', { x: 62, y: 389, width: 302, height: 82, rx: 8, fill: '#e7eff0', stroke: '#a3b5bc' }));
+  content.append(svg('rect', { x: 62, y: 389, width: 236, height: 82, rx: 8, fill: '#e7eff0', stroke: '#a3b5bc' }));
   archiveText(content, 'INITIAL DIFFERENCE', 81, 415, { size: 13 });
-  archiveText(content, 'Δ = 0.000001', 81, 450, { size: 25, bold: true, ink: '#1e3549' });
+  archiveText(content, 'Δ = 0.000001', 81, 450, { size: 29, bold: true, ink: '#8a343a' });
   archiveText(content, 'EDWARD LORENZ / 1960s', 64, 596, { size: 13 });
-  const control = svg('foreignObject', { x: 62, y: 499, width: 302, height: 54 });
+  const control = svg('foreignObject', { x: 62, y: 499, width: 236, height: 54 });
   const startButton = document.createElement('button');
   startButton.className = 'simulation-start';
   startButton.textContent = started ? 'Replay simulation' : 'Run simulation';
@@ -668,28 +671,29 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   control.append(startButton);
   content.append(control);
 
-  const x = iteration => chaosStart.x + iteration * (1188 - chaosStart.x) / iterationCount;
-  const y = value => 536 - value * 280;
+  const x = iteration => chaosStart.x + iteration * (1149 - chaosStart.x) / iterationCount;
+  const y = value => 552 - value * 315;
   for (const [tick, label] of [[0, '0.0'], [.25, '0.25'], [.5, '0.5'], [.75, '0.75'], [1, '1.0']]) {
     chart.append(svg('line', { x1: x(0), y1: y(tick), x2: x(35), y2: y(tick), stroke: '#cedadf' }));
-    archiveText(chart, label, 418, y(tick) + 5, { size: 13 });
+    archiveText(chart, label, 338, y(tick) + 5, { size: 15 });
   }
   for (const tick of [0, 7, 14, 21, 28, 35]) {
     chart.append(svg('line', { x1: x(tick), y1: y(1), x2: x(tick), y2: y(0), stroke: '#d7e1e4' }));
-    archiveText(chart, String(tick), x(tick) - (tick < 10 ? 4 : 8), 557, { size: 13 });
+    archiveText(chart, String(tick), x(tick) - (tick < 10 ? 4 : 8), 572, { size: 15 });
   }
 
   const cursor = svg('line', { y1: y(1), y2: y(0), stroke: '#6d8797', 'stroke-dasharray': '3 4', opacity: .42 });
   chart.append(cursor);
-  const series = inputs.map(input => {
+  const series = inputs.map((input, index) => {
     const line = svg('polyline', {
-      fill: 'none', stroke: input.ink, 'stroke-width': 2.6,
+      fill: 'none', stroke: input.ink, 'stroke-width': 3.1,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': input.dash || 'none',
     });
     const head = svg('circle', { r: 4.2, fill: input.ink, stroke: '#fafcfb', 'stroke-width': 1.2 });
     chart.append(line, head);
+    const label = archiveText(chart, index === 0 ? 'A' : 'B', 1164, 0, { size: 21, bold: true, ink: input.ink });
     return {
-      line, head, values: logisticSamples(input.value).map(value => y(value)),
+      line, head, label, values: logisticSamples(input.value).map(value => y(value)),
     };
   });
   chart.append(svg('circle', { cx: chaosStart.x, cy: chaosStart.y, r: 4.5, fill: '#a52c36' }));
@@ -703,11 +707,13 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   function draw(iteration) {
     cursor.setAttribute('x1', x(iteration));
     cursor.setAttribute('x2', x(iteration));
-    for (const { line, head, values } of series) {
+    for (const { line, head, label, values } of series) {
       line.setAttribute('points', values.slice(0, iteration + 1).map((value, index) => x(index) + ',' + value).join(' '));
       head.setAttribute('cx', x(iteration));
       head.setAttribute('cy', values[iteration]);
       head.setAttribute('opacity', iteration === 0 ? 0 : 1);
+      label.setAttribute('y', values[iteration] + 6);
+      label.setAttribute('visibility', iteration === iterationCount ? 'visible' : 'hidden');
     }
     counter.textContent = 'ITERATION ' + String(iteration).padStart(2, '0') + ' / ' + iterationCount;
   }
@@ -783,7 +789,7 @@ function boundaryAnalysis(frame, slide, motion) {
       }
     }
     const threshold = svg('tspan', {});
-    threshold.textContent = ' 10';
+    threshold.textContent = inclusive ? ' 10' : '  10';
     code.append(threshold);
     card.append(code);
 
@@ -818,23 +824,25 @@ function humanitySystem(frame, slide, motion) {
 
   const status = slide.shapes.find(shape => shapeCopy(shape).startsWith('USERS:'));
   if (status) {
-    details.append(svg('rect', {
+    const metrics = svg('g', { opacity: .78 });
+    details.append(metrics);
+    metrics.append(svg('rect', {
       x: 62, y: 245, width: 555, height: 205, rx: 8, fill: '#192832', stroke: '#4d6574',
     }));
     status.paragraphs.forEach((paragraph, index) => {
       const copy = paragraph.runs.map(run => run.text).join('');
       const separator = copy.indexOf(':');
       const y = 245 + 51 * index;
-      if (index) details.append(svg('line', { x1: 79, y1: y, x2: 600, y2: y, stroke: '#374e5d' }));
-      archiveText(details, copy.slice(0, separator + 1), 82, y + 32, { size: 15, ink: '#b9ccd9' });
-      archiveText(details, copy.slice(separator + 1).trim(), 298, y + 33, { size: 18, ink: '#f1f4f4', bold: true });
+      if (index) metrics.append(svg('line', { x1: 79, y1: y, x2: 600, y2: y, stroke: '#374e5d' }));
+      archiveText(metrics, copy.slice(0, separator + 1), 82, y + 32, { size: 15, ink: '#b9ccd9' });
+      archiveText(metrics, copy.slice(separator + 1).trim(), 298, y + 33, { size: 18, ink: '#f1f4f4', bold: true });
     });
   }
 
   const statement = svg('g', {});
   statement.append(svg('rect', { x: 62, y: 518, width: 3, height: 60, fill: '#c14d56' }));
   archiveText(statement, 'Humanity has no test environment.', 80, 555, {
-    display: true, size: 28, bold: true, ink: '#f1f4f4',
+    display: true, size: 37, bold: true, ink: '#f1f4f4',
   });
   frame.append(statement);
 
@@ -853,7 +861,7 @@ function humanitySystem(frame, slide, motion) {
   if (motion) {
     fadeIn(details, 35, 320);
     fadeIn(orbital, 115, 520);
-    fadeIn(statement, 530, 350);
+    fadeIn(statement, 760, 380);
   }
 }
 
@@ -931,17 +939,17 @@ function dependencyMap(frame, slide, motion) {
   photos.forEach((label, index) => {
     const x = 640 + 196 * index;
     const card = svg('g', {});
-    card.append(svg('rect', { x, y: 190, width: 186, height: 306, rx: 8, fill: '#e0e9ec', stroke: '#a0b4bd' }));
+    card.append(svg('rect', { x, y: 222, width: 186, height: 247, rx: 8, fill: '#e0e9ec', stroke: '#a0b4bd' }));
     const photo = svg('svg', {
-      x: x + 1, y: 191, width: 184, height: 256,
-      viewBox: (index * 300 + 4) + ' 16 292 406', overflow: 'hidden',
+      x: x + 1, y: 223, width: 184, height: 199,
+      viewBox: (index * 300 + 4) + ' 57 292 316', overflow: 'hidden', opacity: .84,
       'aria-label': label,
     });
     photo.append(svg('image', {
       href: 'assets/supply-chain-illustrations.png', x: 0, y: 0, width: 900, height: 450, preserveAspectRatio: 'none',
     }));
     card.append(photo);
-    archiveText(card, label, x + 13, 478, { size: 14, bold: true });
+    archiveText(card, label, x + 13, 451, { size: 14, bold: true });
     frame.append(card);
     if (motion) fadeIn(card, 110 + index * 115, 310);
   });
@@ -952,15 +960,16 @@ function dependencyMap(frame, slide, motion) {
     const endpoint = index === 0 || index === chain.length - 1;
     const card = svg('g', {});
     if (index < chain.length - 1) card.append(svg('path', {
-      d: 'M' + (x + 215) + ' 573H' + (x + 231) + 'm-5-4 5 4-5 4',
-      fill: 'none', stroke: '#718d9e', 'stroke-width': 1.4,
+      d: 'M' + (x + 210) + ' 579H' + (x + 231) + 'm-6-5 6 5-6 5',
+      fill: 'none', stroke: '#245446', 'stroke-width': 2,
     }));
     card.append(svg('rect', {
-      x, y: 548, width: 215, height: 50, rx: 7,
-      fill: endpoint ? '#e4edf0' : '#fbfcfa', stroke: '#a0b4bf',
+      x, y: 544, width: 208, height: 70, rx: 7,
+      fill: endpoint ? '#245446' : '#e7eee8', stroke: '#739286',
     }));
-    card.append(svg('circle', { cx: x + 18, cy: 573, r: 4.5, fill: index === 0 ? '#a52c36' : '#587687' }));
-    archiveText(card, name, x + 31, 579, { size: 15, bold: true });
+    archiveText(card, name, x + 17, 586, {
+      size: 21, display: true, bold: true, ink: endpoint ? '#fff8ea' : '#184539',
+    });
     frame.append(card);
     if (motion) fadeIn(card, 325 + index * 105);
   });
@@ -978,22 +987,25 @@ function humanNetworks(frame, slide, motion) {
     },
     {
       imageLabel: 'AL HAOUZ SOLIDARITY', date: 'SEPTEMBER 2023 / AL HAOUZ',
-      headline: 'Compassion amplification.', detail: 'SOLIDARITY', ink: '#8f3942',
+      headline: 'Compassion amplification.', detail: 'SOLIDARITY', ink: '#245446',
     },
   ];
   for (const [index, entry] of examples.entries()) {
     const x = 62 + 590 * index;
     const card = svg('g', {});
-    card.append(svg('rect', { x, y: 184, width: 566, height: 416, rx: 9, fill: '#fbfcfa', stroke: '#a1b4bf' }));
-    const photo = svg('svg', {
-      x: x + 1, y: 185, width: 564, height: 234,
-      viewBox: (index * 450 + 3) + ' 132 444 184', overflow: 'hidden', 'aria-label': entry.imageLabel + ' — illustrative image',
-    });
-    photo.append(svg('image', {
+    card.append(svg('rect', { x, y: 184, width: 566, height: 416, rx: 9, fill: index ? '#f7f1e6' : '#fbfcfa', stroke: '#a1b4bf' }));
+    const photoBounds = { x: x + 1, y: 185, width: 564, height: 234 };
+    const photo = index
+      ? svg('image', {
+        ...photoBounds, href: 'assets/al-haouz-relief.jpg', preserveAspectRatio: 'xMidYMax slice',
+        'aria-label': 'Emergency shelter in Ighil after the Al Haouz earthquake',
+      })
+      : svg('svg', { ...photoBounds, viewBox: '3 117 444 184', overflow: 'hidden', 'aria-label': 'Illustration of Moroccan youth mobilization' });
+    if (!index) photo.append(svg('image', {
       href: 'assets/human-network-illustrations.png', width: 900, height: 450, preserveAspectRatio: 'none',
     }));
     card.append(photo, svg('rect', { x: x + 1, y: 387, width: 564, height: 32, fill: '#142431', opacity: .9 }));
-    archiveText(card, entry.imageLabel, x + 19, 408, { size: 13, bold: true, ink: '#f2f5f5' });
+    archiveText(card, index ? 'EMERGENCY SHELTER IN IGHIL' : entry.imageLabel, x + 19, 408, { size: 13, bold: true, ink: '#f2f5f5' });
     archiveText(card, entry.date, x + 22, 454, { size: 14, bold: true, ink: entry.ink });
     archiveText(card, entry.headline, x + 21, 507, { size: 32, display: true, bold: true, ink: '#151b22' });
     if (index === 0) {
@@ -1001,11 +1013,11 @@ function humanNetworks(frame, slide, motion) {
     } else {
       const arabic = svg('text', {
         x: x + 108, y: 548, 'text-anchor': 'start', direction: 'rtl', fill: '#243b4a',
-        'font-family': 'Arial, sans-serif', 'font-size': 23,
+        'font-family': 'Noto Naskh Arabic, serif', 'font-size': 29, 'font-weight': 700, lang: 'ar-MA',
       });
       arabic.textContent = 'التضامن';
       card.append(arabic);
-      archiveText(card, '/  ' + entry.detail, x + 124, 548, { size: 18, display: true });
+      archiveText(card, '/  ' + entry.detail, x + 124, 548, { size: 18, display: true, ink: '#245446' });
     }
     const signal = svg('path', {
       d: 'M' + (x + 22) + ' 573h65', fill: 'none', stroke: entry.ink, 'stroke-width': 2, pathLength: 1,
@@ -1019,7 +1031,8 @@ function humanNetworks(frame, slide, motion) {
       });
     }
   }
-  archiveText(frame, 'ILLUSTRATIVE IMAGES', 62, 629, { size: 12, bold: true });
+  archiveText(frame, 'ILLUSTRATION', 62, 629, { size: 12, bold: true });
+  archiveText(frame, 'Lucyin · Wikimedia Commons · CC BY-SA 4.0 · cropped', 652, 629, { size: 12 });
 }
 
 function animateHumanParticles(particles) {
@@ -1071,7 +1084,7 @@ function humanBranches(frame, motion) {
     }
     branch.append(svg('path', {
       d, fill: 'none', stroke: index ? 'url(#human-unknown-fade)' : '#c4dce8',
-      'stroke-width': index ? 2.1 : 2.6, 'stroke-dasharray': index ? '5 7' : 'none', 'stroke-linecap': 'round',
+      'stroke-width': index ? 2.4 : 4, 'stroke-dasharray': index ? '6 9' : 'none', 'stroke-linecap': 'round',
     }));
     if (!index) {
       branch.append(
@@ -1189,8 +1202,8 @@ function fiveExtraMinutes(frame, slide, motion) {
     x: 474, y: 129, width: 332, height: 120, rx: 13,
     fill: '#1b2b37', stroke: '#587484', 'stroke-width': 1.15,
   }));
-  const timer = centered(motion ? '00:00' : '05:00', 216, {
-    fill: '#eef4f5', 'font-family': 'Consolas, monospace', 'font-size': 82,
+  centered('05:00', 220, {
+    fill: '#eef4f5', 'font-family': 'Consolas, monospace', 'font-size': 100,
     'font-weight': 700, 'letter-spacing': 2,
   });
   centered('FIVE EXTRA MINUTES', 286, {
@@ -1220,6 +1233,7 @@ function fiveExtraMinutes(frame, slide, motion) {
     photo.append(svg('image', {
       href: 'assets/five-minutes-careers.png', width: 1600, height: 900, preserveAspectRatio: 'none',
     }));
+    photo.setAttribute('opacity', '.74');
     panel.append(photo, svg('line', { x1: x + 1, y1: 569, x2: x + 276, y2: 569, stroke: '#a7b7bf' }));
     const label = svg('text', {
       x: center, y: 596, fill: '#243b4a', 'text-anchor': 'middle',
@@ -1253,38 +1267,27 @@ function fiveExtraMinutes(frame, slide, motion) {
     { opacity: .75, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(3.2)' },
   ], { duration: 660, delay: 700, easing: 'ease-out' });
 
-  let start;
-  function count(now) {
-    start ??= now;
-    const seconds = Math.min(300, Math.floor((now - start) / 700 * 300));
-    timer.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' +
-      String(seconds % 60).padStart(2, '0');
-    if (seconds < 300) simulationFrame = requestAnimationFrame(count);
-  }
-  simulationFrame = requestAnimationFrame(count);
 }
 
 function qarawiyyinLegacy(frame, slide, motion) {
   investigationChrome(frame, slide, false);
   const story = svg('g', {});
-  archiveText(story, 'Impact outlives', 62, 222, { display: true, size: 59, bold: true, ink: '#151b22' });
-  archiveText(story, 'its origin.', 62, 287, { display: true, size: 59, bold: true, ink: '#354b5e' });
-  story.append(svg('line', { x1: 62, y1: 337, x2: 576, y2: 337, stroke: '#9eafb7' }));
-  archiveText(story, 'Fatima al-Fihri', 62, 403, { display: true, size: 35, bold: true, ink: '#151b22' });
-  archiveText(story, 'Al-Qarawiyyin · Fez, Morocco', 62, 441, { display: true, size: 22 });
-  archiveText(story, 'Knowledge across generations', 62, 500, { size: 17, bold: true });
+  archiveText(story, 'Impact outlives', 62, 260, { display: true, size: 54, bold: true, ink: '#184539' });
+  archiveText(story, 'its origin.', 62, 321, { display: true, size: 54, bold: true, ink: '#184539' });
+  story.append(svg('line', { x1: 62, y1: 368, x2: 451, y2: 368, stroke: '#779387' }));
+  archiveText(story, 'Knowledge across generations', 62, 406, { size: 18, bold: true });
   frame.append(story);
 
   const photograph = svg('g', {});
   photograph.append(
-    svg('rect', { x: 638, y: 133, width: 580, height: 446, rx: 8, fill: '#fbfcfa', stroke: '#a0b3bd' }),
+    svg('rect', { x: 493, y: 105, width: 725, height: 525, rx: 8, fill: '#fffbf1', stroke: '#a2afa3' }),
     svg('image', {
-      href: 'assets/qarawiyyin-courtyard.jpg', x: 648, y: 143, width: 560, height: 373.3,
+      href: 'assets/qarawiyyin-courtyard.jpg', x: 503, y: 115, width: 705, height: 456,
       preserveAspectRatio: 'xMidYMid meet', 'aria-label': 'Courtyard and pavilion of Al-Qarawiyyin in Fez',
     }),
   );
-  archiveText(photograph, 'AL-QARAWIYYIN / FEZ', 650, 542, { size: 15, bold: true });
-  archiveText(photograph, 'Ahmed.magdy · Wikimedia Commons · CC BY-SA 4.0', 650, 562, { size: 11 });
+  archiveText(photograph, 'Fatima al-Fihri · Al-Qarawiyyin, Fez', 513, 596, { size: 21, display: true, bold: true, ink: '#184539' });
+  archiveText(photograph, 'Ahmed.magdy · Wikimedia Commons · CC BY-SA 4.0', 513, 616, { size: 12 });
   frame.append(photograph);
   if (motion) {
     fadeIn(story, 40, 470);
@@ -1296,7 +1299,7 @@ function temporalCoordinates(frame, slide, cue, motion) {
   const revealed = cue === 1;
   investigationChrome(frame, slide, true);
   const center = { x: 932, y: 369 };
-  const orbital = svg('g', { 'aria-hidden': 'true' });
+  const orbital = svg('g', { 'aria-hidden': 'true', opacity: revealed ? .58 : 1 });
   const defs = svg('defs', {});
   const glow = svg('radialGradient', { id: 'upf-orbit-glow' });
   glow.append(
@@ -1331,11 +1334,10 @@ function temporalCoordinates(frame, slide, cue, motion) {
   }
 
   const payoff = svg('g', {});
-  archiveText(payoff, '09.12.2026  /  MOROCCO / FEZ', 68, 208, { size: 19, bold: true, ink: '#b9ccd9' });
-  archiveText(payoff, 'YOU.', 59, 414, { size: 171, display: true, bold: true, ink: '#f5f6f3' });
+  archiveText(payoff, '09.12.2026  /  MOROCCO / FEZ', 68, 199, { size: 16, ink: '#94aead' });
+  archiveText(payoff, 'YOU.', 59, 414, { size: 194, display: true, bold: true, ink: '#fff8ea' });
   payoff.append(svg('line', { x1: 72, y1: 445, x2: 224, y2: 445, stroke: '#d5676f', 'stroke-width': 4 }));
-  archiveText(payoff, 'UPF CAMPUS / CONFERENCE ROOM', 72, 509, { size: 16, ink: '#bbd1dc' });
-  archiveText(payoff, 'The Butterfly Effect', 72, 553, { size: 24, display: true, bold: true, ink: '#dfeaf0' });
+  archiveText(payoff, 'UPF CAMPUS / CONFERENCE ROOM', 72, 509, { size: 15, ink: '#94aead' });
   frame.append(payoff);
   if (motion) {
     payoff.animate([
@@ -1403,7 +1405,9 @@ function beyondLimits(frame, slide, motion, fromReveal) {
       stroke: '#a56736', 'stroke-width': 1.3,
     }),
   );
-  frame.append(arch, zelligeFrieze(542, motion, delay + 90));
+  const frieze = zelligeFrieze(542, motion, delay + 90);
+  frieze.setAttribute('transform', 'translate(64 542) scale(1 .72)');
+  frame.append(arch, frieze);
   if (motion) fadeIn(arch, delay, 450);
   const copy = slide.shapes.map(shapeCopy).filter(Boolean);
   const lines = [
@@ -1445,17 +1449,21 @@ function finalActions(frame, slide, motion, fromProverb, fromSignOff) {
 
   const prompts = slide.shapes.map(shapeCopy).filter(copy => copy.startsWith('THE '));
   prompts.forEach((copy, index) => {
+    const feature = copy === 'THE FIVE EXTRA MINUTES';
     const y = 229 + index * 78;
     const path = 'M' + finaleOrigin.x + ' ' + finaleOrigin.y + 'L737 ' + y;
     const line = svg('path', {
-      d: path, fill: 'none', stroke: '#87a5b4', 'stroke-width': 1.35, pathLength: 1,
+      d: path, fill: 'none', stroke: feature ? '#a6c5af' : '#6c8897', 'stroke-width': feature ? 2.4 : 1.35, pathLength: 1,
     });
     frame.append(line);
     const end = svg('g', {});
+    if (feature) end.append(svg('rect', { x: 751, y: y - 28, width: 467, height: 57, rx: 8, fill: '#245446' }));
     end.append(svg('circle', {
       cx: 737, cy: y, r: 5.2, fill: '#abbdc7', stroke: '#162630', 'stroke-width': 1,
     }));
-    archiveText(end, copy, 768, y + 7, { display: true, size: 23, bold: true, ink: '#e6eef0' });
+    archiveText(end, copy, 768, y + 8, {
+      display: true, size: feature ? 29 : 22, bold: feature, ink: feature ? '#fff8ea' : '#cedce2',
+    });
     frame.append(end);
     if (motion) {
       const delay = (fromSignOff ? 390 : 180) + index * 112;
@@ -1490,12 +1498,12 @@ function signOff(frame, slide, motion, fromActions) {
   const atmosphere = svg('ellipse', { cx: 640, cy: 352, rx: 517, ry: 332, fill: 'url(#signoff-aura)' });
   frame.append(defs, atmosphere);
   investigationChrome(frame, slide, true);
-  const orbit = svg('g', { opacity: .46, 'aria-hidden': 'true' });
-  darkOrbit(orbit, deck[0], finaleDestination, .98, motion);
+  const orbit = svg('g', { opacity: .34, 'aria-hidden': 'true' });
+  darkOrbit(orbit, deck[0], finaleDestination, .98, motion, undefined, 32000);
   frame.append(orbit);
   if (motion && fromActions) {
     finaleOrbitTransfer(orbit, finaleOrigin, finaleDestination, .8, .98);
-    orbit.animate([{ opacity: 1 }, { opacity: .46 }], {
+    orbit.animate([{ opacity: .75 }, { opacity: .34 }], {
       delay: 410, duration: 700, fill: 'backwards', easing: 'ease-out',
     });
     fadeIn(atmosphere, 390, 650);
@@ -1580,11 +1588,11 @@ function investigationMap(frame, slide, motion, fromCover, fromCase) {
     const x = target.x - dx * boundary;
     const y = target.y - dy * boundary;
     const isClassified = number === '06';
-    const color = isClassified ? '#a52c36' : '#718e9e';
+    const color = isClassified ? '#8b9da3' : '#557485';
     const d = 'M' + center.x + ' ' + center.y + 'Q' +
       (center.x + (x - center.x) * .58) + ' ' + (center.y + (y - center.y) * .4) + ' ' + x + ' ' + y;
     const line = svg('path', {
-      d, fill: 'none', stroke: color, 'stroke-width': isClassified ? 1.9 : 1.55, pathLength: 1,
+      d, fill: 'none', stroke: color, 'stroke-width': isClassified ? 1.2 : 1.65, pathLength: 1,
     });
     const branch = svg('g', {});
     branch.append(line);
@@ -1638,7 +1646,7 @@ function scene(target, animate) {
     'aria-label': titles[state.slide],
   });
   const current = deck[state.slide];
-  const background = state.slide === 14 ? proverbBackground : state.slide === 2 || state.slide === 13 || state.slide >= 15
+  const background = state.slide === 12 || state.slide === 14 ? proverbBackground : state.slide === 2 || state.slide === 13 || state.slide >= 15
     ? counterfactualBackground : current.background;
   frame.append(svg('rect', { width: 1280, height: 720, fill: state.black ? '#000' : background }));
   target.replaceChildren(frame);
@@ -1676,6 +1684,26 @@ function scene(target, animate) {
   }
   if (state.slide === 6) {
     humanitySystem(frame, current, motion);
+    return;
+  }
+  if (state.slide === 7) {
+    if (!animate) {
+      frame.append(svg('image', { href: soukPoster, width: 1280, height: 720 }));
+      return;
+    }
+    const object = svg('foreignObject', { width: 1280, height: 720 });
+    const video = document.createElement('video');
+    video.className = 'media';
+    video.poster = soukPoster;
+    video.src = videoOverride || bundledVideo;
+    video.setAttribute('aria-label', 'Moroccan souk video');
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    object.append(video);
+    frame.append(object);
+    // If browser policy blocks autoplay, the native play control stays available.
+    video.play().catch(() => {});
     return;
   }
   if (state.slide === 8) {
@@ -1744,20 +1772,6 @@ function scene(target, animate) {
     if (!group) continue;
     frame.append(group);
     if (reversingCover) fadeIn(group, 650, 250);
-  }
-  if (state.slide === 7 && animate) {
-    const object = svg('foreignObject', { width: 1280, height: 720 });
-    const video = document.createElement('video');
-    video.className = 'media';
-    video.src = videoOverride || bundledVideo;
-    video.setAttribute('aria-label', 'Video d Soq Mghribi');
-    video.controls = true;
-    video.autoplay = true;
-    video.playsInline = true;
-    object.append(video);
-    frame.append(object);
-    // If browser policy blocks autoplay, the native play control stays available.
-    video.play().catch(() => {});
   }
 }
 

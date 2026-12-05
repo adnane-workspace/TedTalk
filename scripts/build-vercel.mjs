@@ -5,6 +5,7 @@ const output = new URL('dist/', project);
 const assetsDirectory = new URL('assets/', output);
 const pages = ['index.html', 'style.css', 'show.js'];
 const assets = [
+  'al-haouz-relief.jpg',
   'deck.js',
   'Design sans titre.mp4',
   'five-minutes-careers.png',
@@ -15,6 +16,7 @@ const assets = [
   'noto-naskh-arabic.ttf',
   'noto-naskh-arabic-OFL.txt',
   'qarawiyyin-courtyard.jpg',
+  'souk-poster.jpg',
   'supply-chain-illustrations.png',
 ];
 

@@ -18,8 +18,8 @@ body { margin: 0; }
   line-height:1.06;
 }
 .cover-credit__label { font:600 12px/1.15 Consolas,monospace; letter-spacing:.09em; text-transform:uppercase; color:#354b5e; }
-.cover-credit__name { font-size:30px; letter-spacing:-.025em; color:#151b22; }
-.cover-credit__role { font-size:17px; color:#354b5e; }
+.cover-credit__name { font-size:24px; letter-spacing:-.02em; color:#354b5e; }
+.cover-credit__role { font-size:15px; color:#354b5e; }
 #tools { position:fixed; bottom:0; left:50%; transform:translateX(-50%); display:flex; gap:.4rem; padding:12px; opacity:0; transition:opacity .18s; }
 #tools:hover,#tools:focus-within { opacity:1; }
 button,select,input { font:inherit; }
