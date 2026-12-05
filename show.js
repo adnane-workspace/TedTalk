@@ -338,11 +338,11 @@ function caseCard(label, x, y, width, alternative = false) {
   const group = svg('g', { transform: 'translate(' + x + ' ' + y + ')' });
   const panel = svg('rect', {
     width, height: 50, rx: 8, fill: '#162633',
-    stroke: alternative ? '#7292aa' : '#647d8e', 'stroke-width': 1.15,
+    stroke: alternative ? '#9bb6c9' : '#647d8e', 'stroke-width': 1.15,
   });
   if (alternative) panel.setAttribute('stroke-dasharray', '4 4');
   const name = svg('text', {
-    x: width / 2, y: 31, fill: alternative ? '#bad0e0' : '#e9f1f4',
+    x: width / 2, y: 31, fill: alternative ? '#dbeaf3' : '#e9f1f4',
     'font-family': 'Arial, sans-serif', 'font-size': 16, 'font-weight': 700,
     'text-anchor': 'middle', 'letter-spacing': .85,
   });
@@ -439,7 +439,7 @@ function counterfactual(frame, slide, motion, fromMap) {
     svg('stop', { offset: 0, 'stop-color': '#427497', 'stop-opacity': .25 }),
     svg('stop', { offset: 1, 'stop-color': '#427497', 'stop-opacity': 0 }),
   );
-  for (const [offset, color] of [[0, '#a2c0d4'], [.72, '#86a9c2'], [1, '#506c83']]) {
+  for (const [offset, color] of [[0, '#b8d3e4'], [.72, '#a1c1d7'], [1, '#89a9c0']]) {
     falloff.append(svg('stop', { offset, 'stop-color': color }));
   }
   defs.append(falloff, light);
@@ -523,7 +523,12 @@ function counterfactual(frame, slide, motion, fromMap) {
   investigationChrome(frame, slide, true);
 }
 
-const archiveSignal = { x: 678, y: 267 };
+const archiveMonitorScale = 368 / 277;
+const archiveMonitorOffset = { x: 604 - 374 * archiveMonitorScale, y: 164 - 230 * archiveMonitorScale };
+const archiveSignal = {
+  x: 678 * archiveMonitorScale + archiveMonitorOffset.x,
+  y: 267 * archiveMonitorScale + archiveMonitorOffset.y,
+};
 
 function archiveText(group, copy, x, y, options = {}) {
   const label = svg('text', {
@@ -537,10 +542,21 @@ function archiveText(group, copy, x, y, options = {}) {
 }
 
 function archiveMonitor() {
-  const display = svg('g', { 'aria-label': 'Illustrative early-warning display' });
+  const monitor = svg('g', { 'aria-label': 'Illustrative early-warning display' });
+  const display = svg('g', {
+    transform: 'translate(' + archiveMonitorOffset.x + ' ' + archiveMonitorOffset.y + ') scale(' + archiveMonitorScale + ')',
+  });
+  const defs = svg('defs', {});
+  const glow = svg('radialGradient', { id: 'archive-monitor-glow', cx: '.5', cy: '.65', r: '.63' });
+  glow.append(
+    svg('stop', { offset: 0, 'stop-color': '#234854' }),
+    svg('stop', { offset: 1, 'stop-color': '#13242d' }),
+  );
+  defs.append(glow);
+  display.append(defs);
   display.append(svg('rect', {
     x: 374, y: 230, width: 340, height: 277, rx: 8,
-    fill: '#14232d', stroke: '#647d8e', 'stroke-width': 1.15,
+    fill: 'url(#archive-monitor-glow)', stroke: '#647d8e', 'stroke-width': 1.15,
   }));
   archiveText(display, 'EARLY-WARNING SYSTEM', 396, 272, { ink: '#bed0d9', size: 13 });
   display.append(svg('line', { x1: 396, y1: 289, x2: 692, y2: 289, stroke: '#486675' }));
@@ -552,57 +568,34 @@ function archiveMonitor() {
   }
   display.append(
     svg('path', { d: 'M544 399L616 351 A86 86 0 0 1 629 389Z', fill: '#9bbdca', opacity: .16 }),
-    svg('circle', { cx: archiveSignal.x, cy: archiveSignal.y, r: 6, fill: '#bd4953' }),
+    svg('circle', { cx: 678, cy: 267, r: 6, fill: '#bd4953' }),
   );
-  archiveText(display, 'ILLUSTRATIVE RECONSTRUCTION', 374, 530, { ink: '#4c6473', size: 12 });
-  return display;
+  monitor.append(display);
+  archiveText(monitor, 'ILLUSTRATIVE RECONSTRUCTION', 604, 560, { ink: '#4c6473', size: 15 });
+  archiveText(monitor, '26.09.1983', 604 + 340 * archiveMonitorScale, 560, {
+    size: 16, bold: true,
+  }).setAttribute('text-anchor', 'end');
+  return monitor;
 }
 
 function historicalArchive(frame, slide, fromDecision) {
   investigationChrome(frame, slide, false);
-  const heading = svg('g', {});
-  archiveText(heading, '26.09.1983', 62, 159, { display: true, size: 74, bold: true, ink: '#151b22' });
-  archiveText(heading, 'INCIDENT RECORD / EARLY-WARNING SYSTEM', 65, 195, { size: 16 });
-  frame.append(heading);
-
   const portrait = svg('g', {});
   const portraitSource = slide.shapes.find(shape => shape.image);
+  portrait.append(svg('rect', {
+    x: 224, y: 164, width: 352, height: 368, rx: 10,
+    fill: '#e4e9e7', stroke: '#a7b5b7',
+  }));
   if (portraitSource) portrait.append(svg('image', {
-    href: 'assets/' + portraitSource.image, x: 62, y: 230, width: 288, height: 377,
-    preserveAspectRatio: 'xMidYMid meet',
+    href: 'assets/' + portraitSource.image, x: 234, y: 172, width: 332, height: 352,
+    preserveAspectRatio: 'xMidYMid meet', 'aria-label': 'Portrait of Stanislav Petrov',
   }));
-  archiveText(portrait, 'STANISLAV PETROV', 62, 631, { size: 15, bold: true });
+  archiveText(portrait, 'STANISLAV PETROV', 224, 560, { size: 15, bold: true });
   const monitor = archiveMonitor();
-  monitor.setAttribute('opacity', '.66');
   frame.append(portrait, monitor);
-
-  const report = svg('g', {});
-  report.append(svg('line', { x1: 747, y1: 230, x2: 747, y2: 628, stroke: '#a6b6bd' }));
-  archiveText(report, 'OFFICER', 775, 259, { size: 13 });
-  archiveText(report, 'Stanislav Petrov', 775, 292, { display: true, size: 27, bold: true, ink: '#151b22' });
-  archiveText(report, 'DECISION', 775, 345, { size: 13 });
-  archiveText(report, 'Question the machine.', 775, 397, { display: true, size: 42, bold: true, ink: '#151b22' });
-  frame.append(report);
-
-  const warning = svg('g', {});
-  warning.append(svg('rect', { x: 775, y: 443, width: 443, height: 75, rx: 7, fill: '#e2ebeb', stroke: '#91a9ae' }));
-  archiveText(warning, 'WARNING STATUS', 793, 468, { size: 12 });
-  archiveText(warning, 'FALSE ALARM', 793, 505, { size: 30, bold: true, ink: '#164b3f' });
-  const outcome = svg('g', {});
-  outcome.append(svg('rect', {
-    x: 775, y: 535, width: 443, height: 75, rx: 7,
-    fill: '#f7f8f6', stroke: '#8399a6', 'stroke-dasharray': '5 4',
-  }));
-  archiveText(outcome, 'ALTERNATIVE OUTCOME', 793, 560, { size: 12 });
-  archiveText(outcome, 'Unobservable.', 793, 590, { display: true, size: 22, bold: true });
-  frame.append(warning, outcome);
   if (fromDecision) {
-    fadeIn(heading, 95, 280);
     fadeIn(portrait, 235, 380);
     fadeIn(monitor, 250, 380);
-    fadeIn(report, 410, 340);
-    fadeIn(warning, 670, 270);
-    fadeIn(outcome, 825, 270);
     decisionTransfer(frame, decisionPoint, archiveSignal);
     const pulse = svg('circle', {
       cx: archiveSignal.x, cy: archiveSignal.y, r: 7, fill: 'none', stroke: '#e17b81', 'stroke-width': 1.4,
@@ -616,7 +609,7 @@ function historicalArchive(frame, slide, fromDecision) {
   }
 }
 
-const chaosStart = { x: 382, y: 489 };
+const chaosStart = { x: 395, y: 474 };
 const iterationCount = 35;
 
 function logisticSamples(initial) {
@@ -632,22 +625,21 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   investigationChrome(frame, slide, false);
   const content = svg('g', {});
   frame.append(content);
-  archiveText(content, 'Same rules. Different futures.', 62, 145, { display: true, size: 51, bold: true, ink: '#151b22' });
   const inputs = [
-    { label: 'INITIAL CONDITION A', value: .2, ink: '#1e3549', y: 227 },
-    { label: 'INITIAL CONDITION B', value: .200001, ink: '#18727b', dash: '7 5', y: 324 },
+    { label: 'INITIAL CONDITION A', value: .2, ink: '#1e3549', y: 150 },
+    { label: 'INITIAL CONDITION B', value: .200001, ink: '#18727b', dash: '7 5', y: 250 },
   ];
   const chart = svg('g', { 'aria-label': 'Logistic map trajectories over 35 iterations' });
   content.append(chart);
   chart.append(svg('rect', {
-    x: 321, y: 181, width: 897, height: 442, rx: 9, fill: '#fafcfb', stroke: '#9fb1ba',
+    x: 333, y: 113, width: 885, height: 510, rx: 12, fill: '#fafcfb', stroke: '#9fb1ba',
   }));
 
   for (const input of inputs) {
     const { label, ink, y, dash } = input;
     const value = input.value.toFixed(6);
     content.append(
-      svg('rect', { x: 62, y: y - 37, width: 236, height: 84, rx: 8, fill: '#fbfcfa', stroke: '#a3b5bc' }),
+      svg('rect', { x: 62, y: y - 37, width: 247, height: 84, rx: 8, fill: '#fbfcfa', stroke: '#a3b5bc' }),
       svg('line', { x1: 81, y1: y - 14, x2: 104, y2: y - 14, stroke: ink, 'stroke-width': 2.8, 'stroke-dasharray': dash || 'none' }),
     );
     archiveText(content, label, 116, y - 9, { size: 13 });
@@ -659,11 +651,14 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
     number.append(prefix, digit);
     content.append(number);
   }
-  content.append(svg('rect', { x: 62, y: 389, width: 236, height: 82, rx: 8, fill: '#e7eff0', stroke: '#a3b5bc' }));
-  archiveText(content, 'INITIAL DIFFERENCE', 81, 415, { size: 13 });
-  archiveText(content, 'Δ = 0.000001', 81, 450, { size: 29, bold: true, ink: '#8a343a' });
-  archiveText(content, 'EDWARD LORENZ / 1960s', 64, 596, { size: 13 });
-  const control = svg('foreignObject', { x: 62, y: 499, width: 236, height: 54 });
+  content.append(
+    svg('rect', { x: 62, y: 313, width: 247, height: 102, rx: 8, fill: '#f4e8e5', stroke: '#c6a8a5' }),
+    svg('line', { x1: 83, x2: 83, y1: 335, y2: 393, stroke: '#a8434a', 'stroke-width': 3 }),
+  );
+  archiveText(content, 'INITIAL DIFFERENCE', 98, 350, { size: 13 });
+  archiveText(content, '0.000001', 98, 387, { size: 32, bold: true, ink: '#8a343a' });
+  archiveText(content, 'EDWARD LORENZ / 1960s', 64, 615, { size: 13 });
+  const control = svg('foreignObject', { x: 62, y: 443, width: 247, height: 58 });
   const startButton = document.createElement('button');
   startButton.className = 'simulation-start';
   startButton.textContent = started ? 'Replay simulation' : 'Run simulation';
@@ -672,10 +667,10 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   content.append(control);
 
   const x = iteration => chaosStart.x + iteration * (1149 - chaosStart.x) / iterationCount;
-  const y = value => 552 - value * 315;
+  const y = value => 552 - value * 390;
   for (const [tick, label] of [[0, '0.0'], [.25, '0.25'], [.5, '0.5'], [.75, '0.75'], [1, '1.0']]) {
     chart.append(svg('line', { x1: x(0), y1: y(tick), x2: x(35), y2: y(tick), stroke: '#cedadf' }));
-    archiveText(chart, label, 338, y(tick) + 5, { size: 15 });
+    archiveText(chart, label, 350, y(tick) + 5, { size: 15 });
   }
   for (const tick of [0, 7, 14, 21, 28, 35]) {
     chart.append(svg('line', { x1: x(tick), y1: y(1), x2: x(tick), y2: y(0), stroke: '#d7e1e4' }));
@@ -740,16 +735,15 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
 
 function boundaryAnalysis(frame, slide, motion) {
   investigationChrome(frame, slide, false);
-  archiveText(frame, 'One character.', 62, 148, { display: true, size: 62, bold: true, ink: '#151b22' });
-  archiveText(frame, 'One modification. A different execution.', 65, 187, { display: true, size: 25 });
 
   const value = 10;
   const forks = svg('path', {
-    d: 'M640 278V303H342V335 M640 303H938V335',
-    fill: 'none', stroke: '#8ca3ae', 'stroke-width': 1.4, pathLength: 1,
+    d: 'M640 215V245H342V277 M640 245H938V277',
+    fill: 'none', stroke: '#698797', 'stroke-width': 2, pathLength: 1,
   });
-  frame.append(forks, svg('rect', { x: 497, y: 230, width: 286, height: 48, rx: 7, fill: '#e6eef0', stroke: '#91a9b3' }));
-  archiveText(frame, 'TEST INPUT: x = ' + value, 540, 260, { size: 18, bold: true });
+  frame.append(forks, svg('rect', { x: 472, y: 139, width: 336, height: 76, rx: 10, fill: '#1b3343' }));
+  archiveText(frame, 'TEST INPUT', 640, 165, { size: 14, bold: true, ink: '#c8dae4' }).setAttribute('text-anchor', 'middle');
+  archiveText(frame, 'x = ' + value, 640, 198, { size: 28, bold: true, ink: '#fff' }).setAttribute('text-anchor', 'middle');
   if (motion) {
     forks.animate([{ strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 }], {
       duration: 470, fill: 'backwards', easing: 'ease-out',
@@ -763,20 +757,20 @@ function boundaryAnalysis(frame, slide, motion) {
   for (const { label, inclusive, x, result } of versions) {
     const card = svg('g', {});
     card.append(
-      svg('rect', { x, y: 335, width: 560, height: 244, rx: 9, fill: '#fbfcfa', stroke: '#a4b5bd' }),
-      svg('line', { x1: x + 25, x2: x + 535, y1: 401, y2: 401, stroke: '#d0dbde' }),
+      svg('rect', { x, y: 277, width: 560, height: 292, rx: 12, fill: '#fbfcfa', stroke: '#a4b5bd' }),
+      svg('line', { x1: x + 25, x2: x + 535, y1: 338, y2: 338, stroke: '#d0dbde' }),
     );
-    archiveText(card, label, x + 27, 380, { size: 16, bold: true });
+    archiveText(card, label, x + 280, 316, { size: 18, bold: true }).setAttribute('text-anchor', 'middle');
 
     const code = svg('text', {
-      x: x + 27, y: 482, fill: '#151b22', 'font-family': 'Consolas, monospace', 'font-size': 56,
+      x: x + 142, y: 443, fill: '#151b22', 'font-family': 'Consolas, monospace', 'font-size': 72,
       'font-weight': 700, 'xml:space': 'preserve',
     });
     const common = svg('tspan', {});
     common.textContent = 'x <';
     code.append(common);
     if (inclusive) {
-      const highlight = svg('rect', { x: x + 123, y: 437, width: 36, height: 55, rx: 5, fill: '#f9e6e6' });
+      const highlight = svg('rect', { x: x + 259, y: 383, width: 45, height: 72, rx: 7, fill: '#f6d9d8' });
       const equals = svg('tspan', { fill: '#9b3038' });
       equals.textContent = '=';
       code.append(equals);
@@ -788,19 +782,19 @@ function boundaryAnalysis(frame, slide, motion) {
         });
       }
     }
-    const threshold = svg('tspan', {});
-    threshold.textContent = inclusive ? ' 10' : '  10';
+    const threshold = svg('tspan', { x: x + 342 });
+    threshold.textContent = '10';
     code.append(threshold);
     card.append(code);
 
     const output = svg('g', {});
     output.append(svg('rect', {
-      x: x + 27, y: 515, width: 111, height: 38, rx: 6,
-      fill: result ? '#dcebea' : '#e9edef', stroke: result ? '#75a09e' : '#a5b3ba',
+      x: x + 25, y: 480, width: 510, height: 64, rx: 8,
+      fill: result ? '#245446' : '#e6edf0', stroke: result ? '#245446' : '#a5b3ba',
     }));
-    archiveText(output, result ? 'TRUE' : 'FALSE', x + (result ? 59 : 54), 540, {
-      size: 18, bold: true, ink: result ? '#225758' : '#354b5e',
-    });
+    archiveText(output, result ? 'TRUE' : 'FALSE', x + 280, 523, {
+      size: 31, bold: true, ink: result ? '#fff8ea' : '#263f50',
+    }).setAttribute('text-anchor', 'middle');
     card.append(output);
     frame.append(card);
     if (motion) {
@@ -815,12 +809,6 @@ function humanitySystem(frame, slide, motion) {
   const details = svg('g', {});
   frame.append(details);
   archiveText(details, 'SYSTEM UNDER TEST', 64, 116, { size: 16, ink: '#b9ccd9', bold: true });
-  const title = svg('text', {
-    x: 60, y: 197, fill: '#f1f4f4', 'font-family': 'Consolas, monospace',
-    'font-size': 68, 'font-weight': 700, 'letter-spacing': -2.8,
-  });
-  title.textContent = 'humanity.exe';
-  details.append(title);
 
   const status = slide.shapes.find(shape => shapeCopy(shape).startsWith('USERS:'));
   if (status) {
@@ -932,7 +920,6 @@ function hormuzMap(frame, motion) {
 
 function dependencyMap(frame, slide, motion) {
   investigationChrome(frame, slide, false);
-  archiveText(frame, 'Distance ≠ Independence.', 62, 147, { display: true, size: 54, bold: true, ink: '#151b22' });
   hormuzMap(frame, motion);
 
   const photos = ['OIL TANKER', 'TRANSPORTATION', 'SUPERMARKET'];
@@ -977,9 +964,6 @@ function dependencyMap(frame, slide, motion) {
 
 function humanNetworks(frame, slide, motion) {
   investigationChrome(frame, slide, false);
-  archiveText(frame, 'The amplification of a signal.', 62, 147, {
-    display: true, size: 51, bold: true, ink: '#151b22',
-  });
   const examples = [
     {
       imageLabel: 'MOROCCAN YOUTH MOBILIZATION', date: 'SEPTEMBER 2025 / MOROCCO',
@@ -1071,9 +1055,9 @@ function humanBranches(frame, motion) {
   const definitions = svg('defs', {});
   const fade = svg('linearGradient', { id: 'human-unknown-fade' });
   fade.append(
-    svg('stop', { offset: 0, 'stop-color': '#9ab9cc' }),
-    svg('stop', { offset: .56, 'stop-color': '#7897ac' }),
-    svg('stop', { offset: 1, 'stop-color': '#7897ac', 'stop-opacity': .12 }),
+    svg('stop', { offset: 0, 'stop-color': '#b5cfe0' }),
+    svg('stop', { offset: .56, 'stop-color': '#9bb9cd' }),
+    svg('stop', { offset: 1, 'stop-color': '#9bb9cd', 'stop-opacity': .12 }),
   );
   definitions.append(fade);
   group.append(definitions);
