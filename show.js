@@ -242,9 +242,10 @@ function handoffOrbit(layer, source, destination) {
   );
 }
 
+const moduleSize = { width: 242, height: 58 };
+
 function moduleCard(circle, number, label) {
-  const width = 228;
-  const height = 52;
+  const { width, height } = moduleSize;
   const x = circle.x + (circle.w - width) / 2;
   const y = circle.y + (circle.h - height) / 2;
   const classified = number === '06';
@@ -256,15 +257,15 @@ function moduleCard(circle, number, label) {
   });
   if (classified) panel.setAttribute('stroke-dasharray', '4 3');
   const badge = svg('rect', {
-    x: 9, y: 9, width: 37, height: 34, rx: 5, fill: classified ? '#96323c' : '#e6eef0',
+    x: 10, y: 10, width: 42, height: 38, rx: 5, fill: classified ? '#96323c' : '#e6eef0',
   });
   const index = svg('text', {
-    x: 27.5, y: 32, fill: classified ? '#fff' : ink, 'text-anchor': 'middle',
+    x: 31, y: 35, fill: classified ? '#fff' : ink, 'text-anchor': 'middle',
     'font-family': 'Consolas, monospace', 'font-size': 17, 'font-weight': 700,
   });
   index.textContent = number;
   const name = svg('text', {
-    x: 56, y: 32, fill: ink, 'font-family': 'Arial, sans-serif',
+    x: 65, y: 35, fill: ink, 'font-family': 'Arial, sans-serif',
     'font-size': 17, 'font-weight': 700, 'letter-spacing': .65,
   });
   name.textContent = label;
@@ -273,16 +274,14 @@ function moduleCard(circle, number, label) {
 }
 
 function networkCards(shapes) {
-  const cards = new Map();
+  const cards = [];
   const text = shape => shape?.paragraphs.flatMap(paragraph => paragraph.runs.map(run => run.text)).join('').trim();
   for (const [index, shape] of shapes.entries()) {
     if (shape.geometry !== 'ellipse' || shape.fill !== '#F2F3F1') continue;
     const number = text(shapes[index + 1]);
     const label = text(shapes[index + 2]);
     if (!/^0[1-6]$/.test(number) || !label) continue;
-    cards.set(shape, { number, label });
-    cards.set(shapes[index + 1], null);
-    cards.set(shapes[index + 2], null);
+    cards.push({ shape, number, label });
   }
   return cards;
 }
@@ -1503,6 +1502,95 @@ function signOff(frame, slide, motion, fromActions) {
   }
 }
 
+function investigationMap(frame, slide, motion, fromCover, fromCase) {
+  investigationChrome(frame, slide, false);
+  const heading = svg('g', {});
+  archiveText(heading, 'The Causal Architecture.', 62, 139, { display: true, size: 51, bold: true, ink: '#151b22' });
+  archiveText(heading, 'Mapping the invisible.', 64, 175, { display: true, size: 24, ink: '#476174' });
+  frame.append(heading);
+  if (fromCover || fromCase) fadeIn(heading, fromCover ? 510 : 150, 340);
+
+  const center = orbitCenter(slide);
+  const { core, button, orbits } = orbitShapes(slide);
+  const backdrop = svg('g', {});
+  const defs = svg('defs', {});
+  const halo = svg('radialGradient', { id: 'network-halo' });
+  halo.append(
+    svg('stop', { offset: 0, 'stop-color': '#7396ab', 'stop-opacity': .24 }),
+    svg('stop', { offset: 1, 'stop-color': '#7396ab', 'stop-opacity': 0 }),
+  );
+  defs.append(halo);
+  backdrop.append(
+    defs,
+    svg('ellipse', { cx: center.x, cy: center.y, rx: 191, ry: 147, fill: 'url(#network-halo)' }),
+    svg('circle', {
+      cx: center.x, cy: center.y, r: 123, fill: 'none', stroke: '#a8bcc5',
+      'stroke-dasharray': '2 6', opacity: .67,
+    }),
+  );
+  frame.append(backdrop);
+  if (fromCover || fromCase) fadeIn(backdrop, fromCover ? 690 : 245, 380);
+
+  const art = svg('g', {});
+  const nodes = svg('g', {});
+  frame.append(art, nodes);
+  for (const [index, { shape, number, label }] of networkCards(slide.shapes).entries()) {
+    const target = { x: shape.x + shape.w / 2, y: shape.y + shape.h / 2 };
+    const dx = target.x - center.x;
+    const dy = target.y - center.y;
+    const boundary = Math.min(moduleSize.width / (2 * Math.abs(dx)), moduleSize.height / (2 * Math.abs(dy)));
+    const x = target.x - dx * boundary;
+    const y = target.y - dy * boundary;
+    const isClassified = number === '06';
+    const color = isClassified ? '#a52c36' : '#718e9e';
+    const d = 'M' + center.x + ' ' + center.y + 'Q' +
+      (center.x + (x - center.x) * .58) + ' ' + (center.y + (y - center.y) * .4) + ' ' + x + ' ' + y;
+    const line = svg('path', {
+      d, fill: 'none', stroke: color, 'stroke-width': isClassified ? 1.9 : 1.55, pathLength: 1,
+    });
+    const branch = svg('g', {});
+    branch.append(line);
+    if (isClassified) line.setAttribute('stroke-dasharray', '0.016 .012');
+    art.append(branch);
+
+    const node = moduleCard(shape, number, label);
+    nodes.append(node);
+    const rest = svg('circle', { cx: x, cy: y, r: 4.2, fill: color, stroke: '#f2f3f1', 'stroke-width': 1.1 });
+    nodes.append(rest);
+
+    if (motion) {
+      const delay = (fromCover ? 815 : fromCase ? 395 : 180) + 115 * index;
+      if (isClassified) fadeIn(branch, delay, 355);
+      else line.animate([{ strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 }], {
+        duration: 385, delay, fill: 'backwards', easing: 'ease-out',
+      });
+      fadeIn(node, delay + 255, 350);
+      fadeIn(rest, delay + 310, 300);
+
+      const tracer = svg('circle', { r: 3.4, fill: color, opacity: 0 });
+      const timing = { begin: (delay / 1000) + 's', dur: isClassified ? '.55s' : '6.8s' };
+      if (!isClassified) timing.repeatCount = 'indefinite';
+      tracer.append(
+        svg('animateMotion', { path: d, calcMode: 'linear', ...(!isClassified ? { keyPoints: '0;1;1', keyTimes: '0;.09;1' } : {}), ...timing }),
+        svg('animate', {
+          attributeName: 'opacity', values: isClassified ? '0;.9;0' : '0;.9;0;0',
+          keyTimes: isClassified ? '0;.2;1' : '0;.025;.09;1', ...timing,
+        }),
+      );
+      art.append(tracer);
+    }
+  }
+
+  const orbital = svg('g', {});
+  coverOrbits(orbital, orbits, core, button, motion);
+  frame.append(orbital);
+  if (fromCover) handoffOrbit(orbital, orbitShapes(deck[0]).core, core);
+  if (fromCase) {
+    fadeIn(orbital, 260, 360);
+    decisionTransfer(frame, decisionPoint, center);
+  }
+}
+
 function scene(target, animate) {
   cancelAnimationFrame(orbitFrame);
   cancelAnimationFrame(simulationFrame);
@@ -1594,54 +1682,28 @@ function scene(target, animate) {
     signOff(frame, current, motion, motion && previous === 15);
     return;
   }
-  const shared = state.slide <= 1;
-  const { orbits, core, button } = shared ? orbitShapes(current) : { orbits: [] };
-  const handoff = motion && shared && previous !== null && previous <= 1 && previous !== state.slide;
-  const mapArrival = handoff && state.slide === 1;
-  const orbitParts = new Set([...orbits, core, button]);
-  const cards = state.slide === 1 ? networkCards(current.shapes) : new Map();
-  let spoke = -1;
-  let inNetwork = false;
+  if (state.slide === 1) {
+    investigationMap(frame, current, motion, motion && previous === 0, returningToMap);
+    return;
+  }
+  const cover = state.slide === 0 ? orbitShapes(current) : { orbits: [] };
+  const parts = new Set([...cover.orbits, cover.core, cover.button]);
+  const reversingCover = motion && state.slide === 0 && previous === 1;
   for (const shape of current.shapes) {
-    if (state.slide === 1 && (shape.y < 70 || shape.y >= 650)) continue;
-    if (core && button && orbitParts.has(shape)) {
-      if (shape === orbits[0]) {
+    if (parts.has(shape)) {
+      if (shape === cover.orbits[0]) {
         const layer = svg('g', {});
+        coverOrbits(layer, cover.orbits, cover.core, cover.button, motion);
         frame.append(layer);
-        coverOrbits(layer, orbits, core, button, motion);
-        if (handoff) handoffOrbit(layer, orbitShapes(deck[previous]).core, core);
-        if (returningToMap) layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 330, delay: 290, fill: 'backwards' });
-        inNetwork = true;
+        if (reversingCover) handoffOrbit(layer, orbitShapes(deck[1]).core, cover.core);
       }
       continue;
     }
-    const card = cards.get(shape);
-    if (card === null) continue;
-    const subtitle = state.slide === 1 && shape.paragraphs[0]?.runs[0].text === 'Mapping the invisible.';
-    const group = card
-      ? moduleCard(shape, card.number, card.label)
-      : drawShape(subtitle ? { ...shape, y: shape.y - 13 } : shape, state.slide, state.cue);
+    const group = drawShape(shape, state.slide, state.cue);
     if (!group) continue;
     frame.append(group);
-    if (returningToMap) group.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 220, fill: 'backwards' });
-    if (!handoff) continue;
-    if (mapArrival && inNetwork && shape.geometry === 'line') {
-      spoke++;
-      const line = group.querySelector('line');
-      const length = Math.hypot(shape.w, shape.h);
-      line.animate(
-        [{ strokeDasharray: length, strokeDashoffset: length }, { strokeDasharray: length, strokeDashoffset: 0 }],
-        { duration: 340, delay: 780 + spoke * 105, fill: 'backwards', easing: 'ease-out' },
-      );
-    } else {
-      group.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 250, delay: inNetwork && mapArrival ? 1030 + Math.max(0, spoke) * 105 : 650,
-        fill: 'backwards', easing: 'ease-out',
-      });
-    }
+    if (reversingCover) fadeIn(group, 650, 250);
   }
-  if (state.slide === 1) investigationChrome(frame, current, false);
-  if (returningToMap) decisionTransfer(frame, decisionPoint, orbitCenter(current));
   if (state.slide === 7 && animate) {
     const object = svg('foreignObject', { width: 1280, height: 720 });
     const video = document.createElement('video');
