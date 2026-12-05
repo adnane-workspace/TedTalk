@@ -20,6 +20,8 @@ Les orbites tournent automatiquement en 3D, avec une révolution toutes les 18 s
 
 ## Source
 
+Photo d’Al-Qarawiyyin par [Ahmed.magdy, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Qarawiyyin_courtyard_and_pavilion.jpg), sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Le fichier local est la version redimensionnée fournie par Commons.
+
 Le diaporama utilise le texte, les formes, les traits et les images du PowerPoint. Pour réimporter la même structure après modification du fichier source, exécuter `./import-deck.ps1 'C:/chemin/CAUSAL_OS_2076.pptx'`. La simulation du chaos est calculée par le navigateur à partir des deux conditions initiales du diaporama.
 
 # TedTalk

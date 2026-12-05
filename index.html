@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAUSAL.OS — The Butterfly Effect</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/deck.js"></script>
+<script defer src="show.js"></script>
+</head>
+<body>
+<main id="stage" aria-label="CAUSAL.OS presentation"></main>
+<div id="tools" aria-label="Presentation controls">
+<button id="back" title="Previous (Left)">Previous</button>
+<button id="next" title="Next (Right, Space)">Next</button>
+<button id="full" title="Fullscreen (F)">Fullscreen</button>
+<button id="open" title="Presenter console (P)">Presenter</button>
+</div>
+<section id="console" hidden>
+<header><h1>CAUSAL.OS <small>Presenter</small></h1><output id="timer">00:00</output></header>
+<div class="actions"><button id="run">Start timer</button><button id="reset">Reset timer</button><button id="black">Blackout</button></div>
+<div id="preview"></div>
+<p id="position"></p><p id="upcoming"></p>
+<div class="actions"><button id="prevCue">Previous cue</button><button id="nextCue">Next cue</button><button id="replay">Replay</button></div>
+<label>Jump to slide <select id="jump"></select></label>
+<label>Replace market video <input id="videoFile" type="file" accept="video/*"></label>
+<p id="mediaStatus" role="status"></p>
+<p class="hint">← / → Navigate · F Fullscreen · B Blackout · R Replay · P Presenter</p>
+</section>
+</body>
+</html>

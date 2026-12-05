@@ -1,0 +1,39 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #080c11; color: #f2f3f1; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+#stage { height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
+.frame { display: block; width: 100%; height: 100%; }
+.type { width:100%;height:100%;display:flex;flex-direction:column; }
+.type p { margin:0; white-space:pre-wrap; }
+.cover-credit {
+  display:grid;
+  justify-items:start;
+  gap:5px;
+  width:max-content;
+  max-width:100%;
+  border-inline-start:2px solid #607f94;
+  padding:2px 0 2px 15px;
+  font-family:Arial,sans-serif;
+  line-height:1.06;
+}
+.cover-credit__label { font:600 12px/1.15 Consolas,monospace; letter-spacing:.09em; text-transform:uppercase; color:#354b5e; }
+.cover-credit__name { font-size:30px; letter-spacing:-.025em; color:#151b22; }
+.cover-credit__role { font-size:17px; color:#354b5e; }
+#tools { position:fixed; bottom:0; left:50%; transform:translateX(-50%); display:flex; gap:.4rem; padding:12px; opacity:0; transition:opacity .18s; }
+#tools:hover,#tools:focus-within { opacity:1; }
+button,select,input { font:inherit; }
+button,select { border:1px solid #435664; background:#1b2834; color:#f2f3f1; padding:.55rem .85rem; border-radius:.25rem; cursor:pointer; }
+button:hover { background:#2b4356; }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #9ecce6; outline-offset:3px; }
+#console { max-width:860px; margin:auto; padding:clamp(16px,4vw,40px); }
+#console header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+#console h1,#timer { font:600 clamp(22px,4vw,34px) ui-monospace,monospace; }
+#console small,.hint,#upcoming { color:#a8bac8; }
+#preview { margin:20px 0; background:#000; border:1px solid #435664; aspect-ratio:16/9; }
+#preview .frame { width:100%; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+label { display:block; margin-block:16px; }
+label select,label input { margin-left:8px; max-width:100%; }
+.media { width:100%;height:100%;object-fit:contain;background:black; }
+@media (pointer: coarse) { #tools { opacity:1; } }
