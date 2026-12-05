@@ -660,6 +660,13 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
   archiveText(content, 'INITIAL DIFFERENCE', 81, 415, { size: 13 });
   archiveText(content, 'Δ = 0.000001', 81, 450, { size: 25, bold: true, ink: '#1e3549' });
   archiveText(content, 'EDWARD LORENZ / 1960s', 64, 596, { size: 13 });
+  const control = svg('foreignObject', { x: 62, y: 499, width: 302, height: 54 });
+  const startButton = document.createElement('button');
+  startButton.className = 'simulation-start';
+  startButton.textContent = started ? 'Replay simulation' : 'Run simulation';
+  startButton.onclick = startSimulation;
+  control.append(startButton);
+  content.append(control);
 
   const x = iteration => chaosStart.x + iteration * (1188 - chaosStart.x) / iterationCount;
   const y = value => 536 - value * 280;
@@ -1288,15 +1295,6 @@ function qarawiyyinLegacy(frame, slide, motion) {
 function temporalCoordinates(frame, slide, cue, motion) {
   const revealed = cue === 1;
   investigationChrome(frame, slide, true);
-  const logo = svg('g', {});
-  logo.append(
-    svg('rect', { x: 1075, y: 95, width: 143, height: 80, rx: 8, fill: '#eef4f4', stroke: '#7693a6' }),
-    svg('image', {
-      href: 'assets/image1.png', x: 1090, y: 105, width: 113, height: 60,
-      preserveAspectRatio: 'xMidYMid meet', 'aria-label': 'UPF University',
-    }),
-  );
-
   const center = { x: 932, y: 369 };
   const orbital = svg('g', { 'aria-hidden': 'true' });
   const defs = svg('defs', {});
@@ -1308,7 +1306,7 @@ function temporalCoordinates(frame, slide, cue, motion) {
   defs.append(glow);
   orbital.append(defs, svg('circle', { cx: center.x, cy: center.y, r: 243, fill: 'url(#upf-orbit-glow)' }));
   darkOrbit(orbital, deck[0], center, revealed ? .78 : .67, motion);
-  frame.append(orbital, logo);
+  frame.append(orbital);
 
   if (!revealed) {
     const coordinates = svg('g', {});
@@ -1595,7 +1593,7 @@ function scene(target, animate) {
   cancelAnimationFrame(simulationFrame);
   target.querySelector('video')?.pause();
   const frame = svg('svg', {
-    viewBox: '0 0 1280 720', class: 'frame', role: 'img',
+    viewBox: '0 0 1280 720', class: 'frame', role: state.slide === 4 ? 'group' : 'img',
     'aria-label': titles[state.slide],
   });
   const current = deck[state.slide];
@@ -1724,7 +1722,12 @@ function scene(target, animate) {
 
 function render() {
   scene(element(presenter ? 'preview' : 'stage'), !presenter);
-  if (!presenter) return;
+  if (!presenter) {
+    const control = element('runGraphMobile');
+    control.hidden = state.slide !== 4 || state.black;
+    control.textContent = state.cue === 1 ? 'Replay graph' : 'Run graph';
+    return;
+  }
   const steps = cues[state.slide] || ['Slide'];
   element('position').textContent = (state.slide + 1) + ' / ' + deck.length + ' · ' + titles[state.slide];
   element('upcoming').textContent = state.black ? 'Blackout active' : 'Next · ' + (steps[state.cue + 1] || titles[state.slide + 1] || 'End');
@@ -1805,6 +1808,7 @@ document.addEventListener('keydown', event => {
 
 element('back').onclick = () => move(-1);
 element('next').onclick = () => move(1);
+element('runGraphMobile').onclick = startSimulation;
 element('full').onclick = fullscreen;
 element('open').onclick = openPresenter;
 if (presenter) {

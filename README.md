@@ -16,7 +16,7 @@ Activer l’affichage étendu, ouvrir la présentation sur l’écran du public,
 | B | Basculer le noir |
 | Début / Fin | Première / dernière diapositive |
 
-Les orbites tournent automatiquement en 3D, avec une révolution toutes les 18 secondes. R relance la boucle. Le réglage système de réduction des animations fige le motif. Sur la slide du chaos, **Espace** lance ou relance le tracé. **Droite** passe à la diapositive suivante. La révélation UPF a son propre déclenchement. La régie montre l’aperçu, l’étape suivante et le chrono. La vidéo du souk (assets/Design sans titre.mp4) démarre à l’arrivée sur l’interlude. Si le navigateur bloque la lecture automatique, utiliser le bouton Lecture. La régie permet de sélectionner un autre fichier vidéo. Le PowerPoint fourni contient le carton de l’interlude et des cadres réservés aux photos. Ces cadres sont repris tels quels.
+Les orbites tournent automatiquement en 3D, avec une révolution toutes les 18 secondes. R relance la boucle. Le réglage système de réduction des animations fige le motif. Sur la slide du chaos, **Run simulation** lance le tracé et **Replay simulation** le relance. **Espace** fonctionne aussi. Sur téléphone, utiliser **Run graph** ou **Replay graph** dans la barre de navigation. **Droite** passe à la diapositive suivante. La révélation UPF a son propre déclenchement. La régie montre l’aperçu, l’étape suivante et le chrono. La vidéo du souk (assets/Design sans titre.mp4) démarre à l’arrivée sur l’interlude. Si le navigateur bloque la lecture automatique, utiliser le bouton Lecture. La régie permet de sélectionner un autre fichier vidéo. Le PowerPoint fourni contient le carton de l’interlude et des cadres réservés aux photos. Ces cadres sont repris tels quels.
 
 ## Source
 
