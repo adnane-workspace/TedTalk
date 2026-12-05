@@ -36,4 +36,14 @@ button:focus-visible,select:focus-visible,input:focus-visible { outline:2px soli
 label { display:block; margin-block:16px; }
 label select,label input { margin-left:8px; max-width:100%; }
 .media { width:100%;height:100%;object-fit:contain;background:black; }
-@media (pointer: coarse) { #tools { opacity:1; } }
+@media (pointer: coarse) {
+  #stage { height: calc(100dvh - 58px - env(safe-area-inset-bottom)); }
+  #tools {
+    opacity: 1;
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  #tools button { min-height: 44px; padding: 5px 8px; font-size: clamp(12px, 3.5vw, 16px); }
+}

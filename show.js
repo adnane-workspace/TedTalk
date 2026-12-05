@@ -10,7 +10,7 @@ const titles = [
   'What Remains Unexecuted?', 'See You in 2076',
 ];
 const cues = {
-  13: ['Date', 'Morocco / Fez', 'UPF University', 'The Butterfly Effect', 'YOU.'],
+  13: ['Temporal coordinates', 'Reveal YOU.'],
 };
 const NS = 'http://www.w3.org/2000/svg';
 const element = id => document.getElementById(id);
@@ -1287,13 +1287,230 @@ function qarawiyyinLegacy(frame, slide, motion) {
   }
 }
 
+function temporalCoordinates(frame, slide, cue, motion) {
+  const revealed = cue === 1;
+  investigationChrome(frame, slide, true);
+  const logo = svg('g', {});
+  logo.append(
+    svg('rect', { x: 1075, y: 95, width: 143, height: 80, rx: 8, fill: '#eef4f4', stroke: '#7693a6' }),
+    svg('image', {
+      href: 'assets/image1.png', x: 1090, y: 105, width: 113, height: 60,
+      preserveAspectRatio: 'xMidYMid meet', 'aria-label': 'UPF University',
+    }),
+  );
+
+  const center = { x: 932, y: 369 };
+  const orbital = svg('g', { 'aria-hidden': 'true' });
+  const defs = svg('defs', {});
+  const glow = svg('radialGradient', { id: 'upf-orbit-glow' });
+  glow.append(
+    svg('stop', { offset: 0, 'stop-color': '#4c819a', 'stop-opacity': .25 }),
+    svg('stop', { offset: 1, 'stop-color': '#4c819a', 'stop-opacity': 0 }),
+  );
+  defs.append(glow);
+  orbital.append(defs, svg('circle', { cx: center.x, cy: center.y, r: 243, fill: 'url(#upf-orbit-glow)' }));
+  darkOrbit(orbital, deck[0], center, revealed ? .78 : .67, motion);
+  frame.append(orbital, logo);
+
+  if (!revealed) {
+    const coordinates = svg('g', {});
+    archiveText(coordinates, '09.12.2026', 62, 190, {
+      size: 79, display: true, bold: true, ink: '#eff4f4',
+    });
+    coordinates.append(svg('line', { x1: 64, y1: 218, x2: 589, y2: 218, stroke: '#415e70' }));
+    frame.append(coordinates);
+    const rows = ['MOROCCO / FEZ', 'UPF University', 'The Butterfly Effect'];
+    rows.forEach((copy, index) => {
+      const row = svg('g', {});
+      const y = 253 + 64 * index;
+      row.append(svg('circle', { cx: 72, cy: y + 15, r: 4, fill: index === 2 ? '#d5676f' : '#83aabb' }));
+      archiveText(row, copy, 91, y + 23, {
+        size: 28, display: true, bold: true, ink: '#e3edf1',
+      });
+      frame.append(row);
+      if (motion) fadeIn(row, 155 + index * 180, 330);
+    });
+    archiveText(frame, 'UPF CAMPUS / CONFERENCE ROOM', 64, 528, { size: 17, ink: '#b6ceda' });
+    return;
+  }
+
+  const payoff = svg('g', {});
+  archiveText(payoff, '09.12.2026  /  MOROCCO / FEZ', 68, 208, { size: 19, bold: true, ink: '#b9ccd9' });
+  archiveText(payoff, 'YOU.', 59, 414, { size: 171, display: true, bold: true, ink: '#f5f6f3' });
+  payoff.append(svg('line', { x1: 72, y1: 445, x2: 224, y2: 445, stroke: '#d5676f', 'stroke-width': 4 }));
+  archiveText(payoff, 'UPF CAMPUS / CONFERENCE ROOM', 72, 509, { size: 16, ink: '#bbd1dc' });
+  archiveText(payoff, 'The Butterfly Effect', 72, 553, { size: 24, display: true, bold: true, ink: '#dfeaf0' });
+  frame.append(payoff);
+  if (motion) {
+    payoff.animate([
+      { opacity: 0, transform: 'translateY(12px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 560, fill: 'backwards', easing: 'cubic-bezier(.21,.7,.28,1)' });
+    const pulse = svg('circle', {
+      cx: center.x, cy: center.y, r: 28, fill: 'none', stroke: '#ef7b80', 'stroke-width': 1.4, opacity: 0,
+    });
+    pulse.style.transformOrigin = center.x + 'px ' + center.y + 'px';
+    frame.append(pulse);
+    pulse.animate([
+      { opacity: .65, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(4)' },
+    ], { duration: 850, easing: 'ease-out' });
+  }
+}
+
+function beyondLimits(frame, slide, motion, fromReveal) {
+  const chrome = svg('g', {});
+  investigationChrome(chrome, slide, false);
+  frame.append(chrome);
+  const bands = [svg('g', { 'aria-hidden': 'true' }), svg('g', { 'aria-hidden': 'true' })];
+  frame.append(...bands);
+  for (const shape of slide.shapes) {
+    if (shape.geometry === 'line' && shape.y < 650) {
+      bands[shape.y < 400 ? 0 : 1].append(drawShape(shape, 14, 0));
+      continue;
+    }
+    if (shape.y < 70 || shape.y >= 650 || !shape.paragraphs.length) continue;
+    const group = drawShape(shape, 14, 0);
+    frame.append(group);
+    const copy = shapeCopy(shape);
+    const arabic = /^دير/.test(copy);
+    if (arabic) group.setAttribute('lang', 'ar-MA');
+    if (motion) {
+      const delay = (fromReveal ? 155 : 0) + (arabic ? 100 : copy.startsWith('Do good') ? 490 : 810);
+      fadeIn(group, delay, arabic ? 470 : 420);
+    }
+  }
+  if (!motion) return;
+  if (fromReveal) fadeIn(chrome, 205, 320);
+  bands.forEach((band, index) => {
+    const offset = index === 0 ? -12 : 12;
+    band.animate([
+      { opacity: 0, transform: 'translateY(' + offset + 'px)' },
+      { opacity: .75, transform: 'translateY(0)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 1000, delay: fromReveal ? 145 : 0, fill: 'backwards', easing: 'ease-out' });
+  });
+}
+
+const finaleOrigin = { x: 337, y: 395 };
+const finaleDestination = { x: 640, y: 353 };
+
+function finaleOrbitTransfer(layer, from, to, fromScale, toScale) {
+  const bounds = (point, scale) => ({ x: point.x - scale, y: point.y - scale, w: 2 * scale, h: 2 * scale });
+  handoffOrbit(layer, bounds(from, fromScale), bounds(to, toScale));
+}
+
+function finalActions(frame, slide, motion, fromProverb, fromSignOff) {
+  investigationChrome(frame, slide, true);
+  const prompt = archiveText(frame, 'What remains unexecuted?', 62, 143, {
+    display: true, size: 55, bold: true, ink: '#f0f4f4',
+  });
+  if (motion) fadeIn(prompt, fromProverb ? 160 : 0, 350);
+
+  const prompts = slide.shapes.map(shapeCopy).filter(copy => copy.startsWith('THE '));
+  prompts.forEach((copy, index) => {
+    const y = 229 + index * 78;
+    const path = 'M' + finaleOrigin.x + ' ' + finaleOrigin.y + 'L737 ' + y;
+    const line = svg('path', {
+      d: path, fill: 'none', stroke: '#87a5b4', 'stroke-width': 1.35, pathLength: 1,
+    });
+    frame.append(line);
+    const end = svg('g', {});
+    end.append(svg('circle', {
+      cx: 737, cy: y, r: 5.2, fill: '#abbdc7', stroke: '#162630', 'stroke-width': 1,
+    }));
+    archiveText(end, copy, 768, y + 7, { display: true, size: 23, bold: true, ink: '#e6eef0' });
+    frame.append(end);
+    if (motion) {
+      const delay = (fromSignOff ? 390 : 180) + index * 112;
+      line.animate([{ strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDasharray: 1, strokeDashoffset: 0 }], {
+        duration: 415, delay, fill: 'backwards', easing: 'ease-out',
+      });
+      fadeIn(end, delay + 265, 290);
+    }
+  });
+
+  const orbital = svg('g', { 'aria-hidden': 'true' });
+  darkOrbit(orbital, deck[0], finaleOrigin, .8, motion);
+  frame.append(orbital);
+  if (motion && fromSignOff) finaleOrbitTransfer(orbital, finaleDestination, finaleOrigin, .98, .8);
+  else if (motion && fromProverb) fadeIn(orbital, 70, 500);
+}
+
+function signOff(frame, slide, motion, fromActions) {
+  const defs = svg('defs', {});
+  const aura = svg('radialGradient', { id: 'signoff-aura' });
+  aura.append(
+    svg('stop', { offset: 0, 'stop-color': '#5484a0', 'stop-opacity': .34 }),
+    svg('stop', { offset: .62, 'stop-color': '#31556c', 'stop-opacity': .21 }),
+    svg('stop', { offset: 1, 'stop-color': '#31556c', 'stop-opacity': 0 }),
+  );
+  const yearInk = svg('linearGradient', { id: 'signoff-year', x2: 0, y2: 1 });
+  yearInk.append(
+    svg('stop', { offset: 0, 'stop-color': '#ffffff' }),
+    svg('stop', { offset: 1, 'stop-color': '#c9e0e9' }),
+  );
+  defs.append(aura, yearInk);
+  const atmosphere = svg('ellipse', { cx: 640, cy: 352, rx: 517, ry: 332, fill: 'url(#signoff-aura)' });
+  frame.append(defs, atmosphere);
+  investigationChrome(frame, slide, true);
+  const orbit = svg('g', { opacity: .46, 'aria-hidden': 'true' });
+  darkOrbit(orbit, deck[0], finaleDestination, .98, motion);
+  frame.append(orbit);
+  if (motion && fromActions) {
+    finaleOrbitTransfer(orbit, finaleOrigin, finaleDestination, .8, .98);
+    orbit.animate([{ opacity: 1 }, { opacity: .46 }], {
+      delay: 410, duration: 700, fill: 'backwards', easing: 'ease-out',
+    });
+    fadeIn(atmosphere, 390, 650);
+  }
+  const title = svg('g', {});
+  const lines = [
+    { copy: 'SEE YOU IN', y: 218, size: 30, spacing: 9, delay: 450, ink: '#d2e3eb' },
+    { copy: '2076', y: 455, size: 227, spacing: -9, delay: 770, ink: 'url(#signoff-year)' },
+  ];
+  for (const line of lines) {
+    const text = svg('text', {
+      x: 640, y: line.y, 'text-anchor': 'middle', fill: line.ink, 'font-family': 'Arial, sans-serif',
+      'font-size': line.size, 'font-weight': 700, 'letter-spacing': line.spacing,
+      'paint-order': 'stroke fill', stroke: '#101b25', 'stroke-width': line.copy === '2076' ? 5 : 2,
+    });
+    text.textContent = line.copy;
+    title.append(text);
+    if (motion) {
+      text.animate([
+        { opacity: 0, transform: 'translateY(' + (line.copy === '2076' ? 26 : 9) + 'px)' },
+        { opacity: 1, transform: 'translateY(0)' },
+      ], { delay: fromActions ? line.delay : line.delay - 340, duration: 600, fill: 'backwards', easing: 'cubic-bezier(.21,.7,.28,1)' });
+    }
+  }
+  frame.append(title);
+  const signature = svg('g', {});
+  signature.append(
+    svg('path', { d: 'M529 512H626M654 512H751', fill: 'none', stroke: '#87a6b7', opacity: .68 }),
+    svg('circle', { cx: 640, cy: 512, r: 5.5, fill: '#dc737d' }),
+  );
+  frame.append(signature);
+  if (motion) {
+    const delay = fromActions ? 1280 : 940;
+    fadeIn(signature, delay, 410);
+    const pulse = svg('circle', { cx: 640, cy: 512, r: 7, fill: 'none', stroke: '#f2949b', 'stroke-width': 1.25, opacity: 0 });
+    pulse.style.transformOrigin = '640px 512px';
+    frame.append(pulse);
+    pulse.animate([
+      { opacity: .8, transform: 'scale(1)' },
+      { opacity: 0, transform: 'scale(4)' },
+    ], { delay: delay + 115, duration: 760, easing: 'ease-out' });
+  }
+}
+
 function scene(target, animate) {
   cancelAnimationFrame(orbitFrame);
   cancelAnimationFrame(simulationFrame);
   target.querySelector('video')?.pause();
   const frame = svg('svg', { viewBox: '0 0 1280 720', class: 'frame', role: 'img', 'aria-label': titles[state.slide] });
   const current = deck[state.slide];
-  const background = state.slide === 2 ? counterfactualBackground : current.background;
+  const background = state.slide === 2 || state.slide === 13 || state.slide >= 15
+    ? counterfactualBackground : current.background;
   frame.append(svg('rect', { width: 1280, height: 720, fill: state.black ? '#000' : background }));
   target.replaceChildren(frame);
   const previous = visibleSlide;
@@ -1350,6 +1567,31 @@ function scene(target, animate) {
   }
   if (state.slide === 12) {
     qarawiyyinLegacy(frame, current, motion);
+    return;
+  }
+  if (state.slide === 13) {
+    temporalCoordinates(frame, current, state.cue, motion);
+    return;
+  }
+  if (state.slide === 14) {
+    const fromReveal = motion && previous === 13;
+    if (fromReveal) frame.firstChild.animate(
+      [{ fill: counterfactualBackground }, { fill: current.background }],
+      { duration: 360, easing: 'ease-out' },
+    );
+    beyondLimits(frame, current, motion, fromReveal);
+    return;
+  }
+  if (state.slide === 15) {
+    const fromProverb = motion && previous === 14;
+    if (fromProverb) frame.firstChild.animate([{ fill: deck[14].background }, { fill: background }], {
+      duration: 420, easing: 'ease-out',
+    });
+    finalActions(frame, current, motion, fromProverb, motion && previous === 16);
+    return;
+  }
+  if (state.slide === 16) {
+    signOff(frame, current, motion, motion && previous === 15);
     return;
   }
   const shared = state.slide <= 1;
