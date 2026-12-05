@@ -12,6 +12,8 @@ const assets = [
   'image1.png',
   'image2.png',
   'image3.png',
+  'noto-naskh-arabic.ttf',
+  'noto-naskh-arabic-OFL.txt',
   'qarawiyyin-courtyard.jpg',
   'supply-chain-illustrations.png',
 ];

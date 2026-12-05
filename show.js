@@ -1353,38 +1353,79 @@ function temporalCoordinates(frame, slide, cue, motion) {
   }
 }
 
+const proverbBackground = '#f8f1e4';
+
+function zelligeFrieze(y, motion, delay) {
+  const band = svg('g', { 'aria-hidden': 'true', transform: 'translate(64 ' + y + ')' });
+  const grout = '#f8edda';
+  const glazes = ['#184d41', '#21486d', '#983f30', '#21486d'];
+  band.append(svg('rect', { width: 1152, height: 56, fill: '#164b3f' }));
+  for (let index = 0; index < 18; index++) {
+    const tile = svg('g', {
+      transform: 'translate(' + 64 * index + ' 0)',
+      stroke: grout, 'stroke-width': 1.1, 'stroke-linejoin': 'round',
+    });
+    tile.append(
+      svg('path', {
+        d: 'M0 4H64V52H0Z',
+        fill: glazes[index % glazes.length],
+      }),
+      svg('path', {
+        d: 'M0 16L12 28L0 40ZM64 16L52 28L64 40Z',
+        fill: '#ce9b48',
+      }),
+      svg('path', {
+        d: 'M32 6L38 14L48 12L46 22L54 28L46 34L48 44L38 42L32 50L26 42L16 44L18 34L10 28L18 22L16 12L26 14Z',
+        fill: grout,
+      }),
+      svg('path', { d: 'M32 18L42 28L32 38L22 28Z', fill: glazes[(index + 2) % glazes.length] }),
+    );
+    band.append(tile);
+    if (motion) fadeIn(tile, delay + Math.abs(index - 8.5) * 38, 420);
+  }
+  if (motion) fadeIn(band, delay, 450);
+  return band;
+}
+
 function beyondLimits(frame, slide, motion, fromReveal) {
   const chrome = svg('g', {});
   investigationChrome(chrome, slide, false);
   frame.append(chrome);
-  const bands = [svg('g', { 'aria-hidden': 'true' }), svg('g', { 'aria-hidden': 'true' })];
-  frame.append(...bands);
-  for (const shape of slide.shapes) {
-    if (shape.geometry === 'line' && shape.y < 650) {
-      bands[shape.y < 400 ? 0 : 1].append(drawShape(shape, 14, 0));
-      continue;
+  const delay = fromReveal ? 180 : 0;
+  const arch = svg('g', { 'aria-hidden': 'true', fill: 'none' });
+  arch.append(
+    svg('path', {
+      d: 'M251 542V410C151 262 390 235 640 111C890 235 1129 262 1029 410V542',
+      stroke: '#245446', 'stroke-width': 3,
+    }),
+    svg('path', {
+      d: 'M264 542V407C173 268 396 244 640 125C884 244 1107 268 1016 407V542',
+      stroke: '#a56736', 'stroke-width': 1.3,
+    }),
+  );
+  frame.append(arch, zelligeFrieze(542, motion, delay + 90));
+  if (motion) fadeIn(arch, delay, 450);
+  const copy = slide.shapes.map(shapeCopy).filter(Boolean);
+  const lines = [
+    { copy: copy.find(text => text.startsWith('دير')), y: 361, size: 100, ink: '#164339', delay: 285, arabic: true },
+    { copy: copy.find(text => text.startsWith('Do good')), y: 437, size: 34, ink: '#23445a', delay: 675 },
+    { copy: copy.find(text => text.startsWith('NOT EVERYTHING')), y: 489, size: 15, ink: '#833d2f', delay: 995, note: true },
+  ];
+  for (const line of lines) {
+    const text = svg('text', {
+      x: 640, y: line.y, 'text-anchor': 'middle', fill: line.ink, 'font-size': line.size,
+      'font-family': line.arabic ? 'Noto Naskh Arabic, Traditional Arabic, serif' : line.note ? 'Consolas, monospace' : 'Arial, sans-serif',
+      'font-weight': line.arabic ? 700 : line.note ? 600 : 400, 'letter-spacing': line.note ? 1.3 : 0,
+    });
+    if (line.arabic) {
+      text.setAttribute('lang', 'ar-MA');
+      text.setAttribute('direction', 'rtl');
     }
-    if (shape.y < 70 || shape.y >= 650 || !shape.paragraphs.length) continue;
-    const group = drawShape(shape, 14, 0);
-    frame.append(group);
-    const copy = shapeCopy(shape);
-    const arabic = /^دير/.test(copy);
-    if (arabic) group.setAttribute('lang', 'ar-MA');
-    if (motion) {
-      const delay = (fromReveal ? 155 : 0) + (arabic ? 100 : copy.startsWith('Do good') ? 490 : 810);
-      fadeIn(group, delay, arabic ? 470 : 420);
-    }
+    text.textContent = line.copy;
+    frame.append(text);
+    if (motion) fadeIn(text, delay + line.delay, 510);
   }
-  if (!motion) return;
-  if (fromReveal) fadeIn(chrome, 205, 320);
-  bands.forEach((band, index) => {
-    const offset = index === 0 ? -12 : 12;
-    band.animate([
-      { opacity: 0, transform: 'translateY(' + offset + 'px)' },
-      { opacity: .75, transform: 'translateY(0)' },
-      { opacity: 1, transform: 'translateY(0)' },
-    ], { duration: 1000, delay: fromReveal ? 145 : 0, fill: 'backwards', easing: 'ease-out' });
-  });
+  if (fromReveal) fadeIn(chrome, 200, 320);
 }
 
 const finaleOrigin = { x: 337, y: 395 };
@@ -1597,7 +1638,7 @@ function scene(target, animate) {
     'aria-label': titles[state.slide],
   });
   const current = deck[state.slide];
-  const background = state.slide === 2 || state.slide === 13 || state.slide >= 15
+  const background = state.slide === 14 ? proverbBackground : state.slide === 2 || state.slide === 13 || state.slide >= 15
     ? counterfactualBackground : current.background;
   frame.append(svg('rect', { width: 1280, height: 720, fill: state.black ? '#000' : background }));
   target.replaceChildren(frame);
@@ -1664,7 +1705,7 @@ function scene(target, animate) {
   if (state.slide === 14) {
     const fromReveal = motion && previous === 13;
     if (fromReveal) frame.firstChild.animate(
-      [{ fill: counterfactualBackground }, { fill: current.background }],
+      [{ fill: counterfactualBackground }, { fill: background }],
       { duration: 360, easing: 'ease-out' },
     );
     beyondLimits(frame, current, motion, fromReveal);
@@ -1672,7 +1713,7 @@ function scene(target, animate) {
   }
   if (state.slide === 15) {
     const fromProverb = motion && previous === 14;
-    if (fromProverb) frame.firstChild.animate([{ fill: deck[14].background }, { fill: background }], {
+    if (fromProverb) frame.firstChild.animate([{ fill: proverbBackground }, { fill: background }], {
       duration: 420, easing: 'ease-out',
     });
     finalActions(frame, current, motion, fromProverb, motion && previous === 16);
