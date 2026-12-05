@@ -1,0 +1,25 @@
+# CAUSAL.OS — Présentation web
+
+Ouvrir `index.html` dans Edge ou Chrome. Les diapositives, les images fournies et les animations fonctionnent hors ligne. Garder le fichier HTML, `show.js`, `style.css` et le dossier `assets` ensemble.
+
+## Projection
+
+Activer l’affichage étendu, ouvrir la présentation sur l’écran du public, puis appuyer sur **P**. Déplacer la fenêtre Presenter sur l’écran de régie et activer le plein écran (**F**) dans la fenêtre du public. Démarrer le chrono dans Presenter au début du talk.
+
+| Touche | Action |
+| --- | --- |
+| Droite, Espace, Page suivante | Avancer d’un déclenchement |
+| Gauche, Page précédente | Revenir d’un déclenchement |
+| F | Mode plein écran |
+| P | Ouvrir la régie |
+| R | Rejouer l’état courant |
+| B | Basculer le noir |
+| Début / Fin | Première / dernière diapositive |
+
+Les orbites tournent automatiquement en 3D, avec une révolution toutes les 18 secondes. R relance la boucle. Le réglage système de réduction des animations fige le motif. Le chaos et la révélation UPF ont plusieurs déclenchements. La régie montre l’aperçu, l’étape suivante et le chrono. La vidéo du souk (assets/Design sans titre.mp4) démarre à l’arrivée sur l’interlude. Si le navigateur bloque la lecture automatique, utiliser le bouton Lecture. La régie permet de sélectionner un autre fichier vidéo. Le PowerPoint fourni contient le carton de l’interlude et des cadres réservés aux photos. Ces cadres sont repris tels quels.
+
+## Source
+
+Le diaporama utilise le texte, les formes, les traits et les images du PowerPoint. Pour réimporter la même structure après modification du fichier source, exécuter `./import-deck.ps1 'C:/chemin/CAUSAL_OS_2076.pptx'`. La simulation du chaos est calculée par le navigateur à partir des deux conditions initiales du diaporama.
+
+# TedTalk
