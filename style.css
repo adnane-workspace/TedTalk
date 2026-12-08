@@ -26,20 +26,11 @@ button,select,input { font:inherit; }
 button,select { border:1px solid #435664; background:#1b2834; color:#f2f3f1; padding:.55rem .85rem; border-radius:.25rem; cursor:pointer; }
 button:hover { background:#2b4356; }
 button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #9ecce6; outline-offset:3px; }
-#console { max-width:860px; margin:auto; padding:clamp(16px,4vw,40px); }
-#console header { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-#console h1,#timer { font:600 clamp(22px,4vw,34px) ui-monospace,monospace; }
-#console small,.hint,#upcoming { color:#a8bac8; }
-#preview { margin:20px 0; background:#000; border:1px solid #435664; aspect-ratio:16/9; }
-#preview .frame { width:100%; }
-.actions { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-label { display:block; margin-block:16px; }
-label select,label input { margin-left:8px; max-width:100%; }
 .media { width:100%;height:100%;object-fit:contain;background:black; }
 .simulation-start { width:100%;height:100%;font-weight:700;background:#1e3549; }
 #runGraphMobile { display:none; }
 @media (pointer: coarse) {
-  #stage { height: calc(100dvh - 58px - env(safe-area-inset-bottom)); }
+  body:not(.presenter) #stage { height: calc(100dvh - 58px - env(safe-area-inset-bottom)); }
   #tools {
     opacity: 1;
     width: 100%;

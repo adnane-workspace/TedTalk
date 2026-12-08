@@ -4,7 +4,7 @@ Ouvrir `index.html` dans Edge ou Chrome. Les diapositives, les images fournies e
 
 ## Projection
 
-Activer l’affichage étendu, ouvrir la présentation sur l’écran du public, puis appuyer sur **P**. Déplacer la fenêtre Presenter sur l’écran de régie et activer le plein écran (**F**) dans la fenêtre du public. Démarrer le chrono dans Presenter au début du talk.
+Activer l’affichage étendu, ouvrir la présentation sur l’écran du public, puis appuyer sur **P**. Déplacer la fenêtre Presenter sur l’écran de régie. Elle affiche la diapositive en cours et reste synchronisée avec la fenêtre du public. Les raccourcis de navigation et le plein écran (**F**) fonctionnent dans les deux fenêtres.
 
 | Touche | Action |
 | --- | --- |
@@ -16,7 +16,7 @@ Activer l’affichage étendu, ouvrir la présentation sur l’écran du public,
 | B | Basculer le noir |
 | Début / Fin | Première / dernière diapositive |
 
-Les orbites tournent automatiquement en 3D, avec une révolution toutes les 18 secondes et toutes les 32 secondes sur la dernière diapo. R relance la boucle. Le réglage système de réduction des animations fige le motif. Sur la slide du chaos, **Run simulation** lance le tracé et **Replay simulation** le relance. **Espace** fonctionne aussi. Sur téléphone, utiliser **Run graph** ou **Replay graph** dans la barre de navigation. **Droite** passe à la diapositive suivante. La révélation UPF a son propre déclenchement. La régie montre l’aperçu, l’étape suivante et le chrono. L’interlude affiche une image du souk avant que la vidéo (assets/Design sans titre.mp4) démarre. Si le navigateur bloque la lecture automatique, utiliser le bouton Lecture. La régie permet de sélectionner un autre fichier vidéo.
+Les orbites tournent automatiquement en 3D, avec une révolution toutes les 18 secondes et toutes les 32 secondes sur la dernière diapo. R relance la boucle. Le réglage système de réduction des animations fige le motif. En avançant depuis la diapo 4, le premier **Next** affiche la diapo 5 avec le graphique vide, le deuxième lance le tracé et le troisième passe à la diapo 6. **Droite**, **Page suivante** et **Espace** suivent la même séquence. Sur la diapo du chaos, **Run simulation** lance aussi le tracé et **Replay simulation** le relance. Sur téléphone, **Run graph** et **Replay graph** sont disponibles dans la barre de navigation. La révélation UPF a son propre déclenchement. L’interlude affiche une image du souk avant que la vidéo (assets/Design sans titre.mp4) démarre. Si le navigateur bloque la lecture automatique, utiliser le bouton Lecture.
 
 ## Source
 

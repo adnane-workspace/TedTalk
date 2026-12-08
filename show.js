@@ -10,6 +10,7 @@ const titles = [
   'What Remains Unexecuted?', 'See You in 2076',
 ];
 const cues = {
+  4: ['Empty graph', 'Run simulation'],
   13: ['Temporal coordinates', 'Reveal YOU.'],
 };
 const NS = 'http://www.w3.org/2000/svg';
@@ -19,9 +20,8 @@ const presenter = params.has('presenter');
 let state = { slide: 0, cue: 0, black: false, revision: 0 };
 const bundledVideo = 'assets/Design%20sans%20titre.mp4';
 const soukPoster = 'assets/souk-poster.jpg';
-let videoOverride = '';
 let consoleWindow;
-let stageWindow = presenter ? window.opener : null;
+const stageWindow = presenter ? window.opener : null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let orbitFrame = 0;
 let simulationFrame = 0;
@@ -611,6 +611,7 @@ function historicalArchive(frame, slide, fromDecision) {
 
 const chaosStart = { x: 395, y: 474 };
 const iterationCount = 35;
+const simulationStepMs = 60;
 
 function logisticSamples(initial) {
   const samples = [initial];
@@ -713,17 +714,17 @@ function chaosLaboratory(frame, slide, started, motion, fromArchive) {
     counter.textContent = 'ITERATION ' + String(iteration).padStart(2, '0') + ' / ' + iterationCount;
   }
 
-  draw(started && !motion ? iterationCount : 0);
+  draw(started ? (motion ? 1 : iterationCount) : 0);
   if (fromArchive) {
     fadeIn(content, 145, 310);
     decisionTransfer(frame, archiveSignal, chaosStart);
   }
   if (!started || !motion) return;
   let start;
-  let last = 0;
+  let last = 1;
   function step(now) {
     start ??= now;
-    const iteration = Math.min(iterationCount, Math.floor((now - start) / 150));
+    const iteration = Math.min(iterationCount, 1 + Math.floor((now - start) / simulationStepMs));
     if (iteration !== last) {
       draw(iteration);
       last = iteration;
@@ -1621,7 +1622,7 @@ function investigationMap(frame, slide, motion, fromCover, fromCase) {
   }
 }
 
-function scene(target, animate) {
+function scene(target) {
   cancelAnimationFrame(orbitFrame);
   cancelAnimationFrame(simulationFrame);
   target.querySelector('video')?.pause();
@@ -1637,7 +1638,7 @@ function scene(target, animate) {
   const previous = visibleSlide;
   visibleSlide = state.black ? null : state.slide;
   if (state.black) return;
-  const motion = animate && !reducedMotion.matches;
+  const motion = !reducedMotion.matches;
   const enteringCase = motion && state.slide === 2 && previous === 1;
   const returningToMap = motion && state.slide === 1 && previous === 2;
   const openingArchive = motion && state.slide === 3 && previous === 2;
@@ -1671,21 +1672,24 @@ function scene(target, animate) {
     return;
   }
   if (state.slide === 7) {
-    if (!animate) {
-      frame.append(svg('image', { href: soukPoster, width: 1280, height: 720 }));
-      return;
-    }
-    const object = svg('foreignObject', { width: 1280, height: 720 });
+    const videoBounds = { x: 160, y: 90, width: 960, height: 540 };
+    const border = svg('rect', {
+      x: videoBounds.x - 8, y: videoBounds.y - 8,
+      width: videoBounds.width + 16, height: videoBounds.height + 16,
+      rx: 10, fill: '#1b2834', stroke: '#607f94', 'stroke-width': 2,
+    });
+    const object = svg('foreignObject', videoBounds);
     const video = document.createElement('video');
     video.className = 'media';
     video.poster = soukPoster;
-    video.src = videoOverride || bundledVideo;
+    video.src = bundledVideo;
+    video.muted = presenter && Boolean(stageWindow && !stageWindow.closed);
     video.setAttribute('aria-label', 'Moroccan souk video');
     video.controls = true;
     video.autoplay = true;
     video.playsInline = true;
     object.append(video);
-    frame.append(object);
+    frame.append(border, object);
     // If browser policy blocks autoplay, the native play control stays available.
     video.play().catch(() => {});
     return;
@@ -1760,20 +1764,10 @@ function scene(target, animate) {
 }
 
 function render() {
-  scene(element(presenter ? 'preview' : 'stage'), !presenter);
-  if (!presenter) {
-    const control = element('runGraphMobile');
-    control.hidden = state.slide !== 4 || state.black;
-    control.textContent = state.cue === 1 ? 'Replay graph' : 'Run graph';
-    return;
-  }
-  const steps = cues[state.slide] || ['Slide'];
-  element('position').textContent = (state.slide + 1) + ' / ' + deck.length + ' · ' + titles[state.slide];
-  element('upcoming').textContent = state.black ? 'Blackout active' : 'Next · ' + (steps[state.cue + 1] || titles[state.slide + 1] || 'End');
-  if (!state.black && state.slide === 4 && state.cue === 0) {
-    element('upcoming').textContent = 'Press Space to run the simulation';
-  }
-  element('jump').value = state.slide;
+  scene(element('stage'));
+  const control = element('runGraphMobile');
+  control.hidden = state.slide !== 4 || state.black;
+  control.textContent = state.cue === 1 ? 'Replay graph' : 'Run graph';
 }
 
 function send(target, message) {
@@ -1793,7 +1787,7 @@ function startSimulation() {
 function move(direction) {
   const steps = cues[state.slide]?.length || 1;
   const cue = state.cue + direction;
-  if (state.slide !== 4 && cue >= 0 && cue < steps) return update({ cue });
+  if (cue >= 0 && cue < steps) return update({ cue });
   const slide = state.slide + direction;
   if (slide >= 0 && slide < deck.length) {
     update({ slide, cue: direction > 0 ? 0 : (cues[slide]?.length || 1) - 1 });
@@ -1814,11 +1808,6 @@ window.addEventListener('message', event => {
     state = event.data.state;
     render();
   }
-  if (event.data?.type === 'video' && !presenter && event.data.file instanceof File) {
-    if (videoOverride) URL.revokeObjectURL(videoOverride);
-    videoOverride = URL.createObjectURL(event.data.file);
-    render();
-  }
 });
 
 function fullscreen() {
@@ -1830,7 +1819,7 @@ document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('button,input,select')) return;
   if (event.target.closest('video') && !['PageDown', 'PageUp'].includes(event.key)) return;
   const handlers = {
-    ArrowRight: () => move(1), ' ': () => state.slide === 4 ? startSimulation() : move(1), PageDown: () => move(1),
+    ArrowRight: () => move(1), ' ': () => move(1), PageDown: () => move(1),
     ArrowLeft: () => move(-1), PageUp: () => move(-1),
     Home: () => update({ slide: 0, cue: 0, black: false }),
     End: () => update({ slide: deck.length - 1, cue: 0, black: false }),
@@ -1851,45 +1840,8 @@ element('runGraphMobile').onclick = startSimulation;
 element('full').onclick = fullscreen;
 element('open').onclick = openPresenter;
 if (presenter) {
-  element('stage').hidden = element('tools').hidden = true;
-  element('console').hidden = false;
-  titles.forEach((title, index) => element('jump').add(new Option((index + 1) + ' · ' + title, index)));
-  element('jump').onchange = event => update({ slide: Number(event.target.value), cue: 0 });
-  element('prevCue').onclick = () => move(-1);
-  element('nextCue').onclick = () => move(1);
-  element('replay').onclick = () => update({});
-  element('black').onclick = () => update({ black: !state.black });
-  element('videoFile').onchange = event => {
-    const file = event.target.files[0];
-    if (file) {
-      send(stageWindow, { type: 'video', file });
-      element('mediaStatus').textContent = stageWindow && !stageWindow.closed ? file.name : 'Open Presenter from the audience window to attach the video.';
-    }
-  };
-  let elapsed = 0;
-  let started = null;
-  function updateTimer() {
-    const seconds = Math.floor((elapsed + (started === null ? 0 : performance.now() - started)) / 1000);
-    element('timer').value = [Math.floor(seconds / 60), seconds % 60].map(number => String(number).padStart(2, '0')).join(':');
-  }
-  element('run').onclick = () => {
-    if (started === null) {
-      started = performance.now();
-      element('run').textContent = 'Pause timer';
-    } else {
-      elapsed += performance.now() - started;
-      started = null;
-      element('run').textContent = 'Resume timer';
-    }
-    updateTimer();
-  };
-  element('reset').onclick = () => {
-    elapsed = 0;
-    started = null;
-    element('run').textContent = 'Start timer';
-    updateTimer();
-  };
-  setInterval(updateTimer, 250);
+  document.body.classList.add('presenter');
+  element('tools').hidden = true;
   send(stageWindow, { type: 'ready' });
 }
 reducedMotion.addEventListener('change', render);
